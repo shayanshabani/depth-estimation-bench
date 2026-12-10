@@ -1,0 +1,18 @@
+Hi everyone,
+
+I’ve updated the group list based on your feedback. I also wanted to clarify a few points that came up in your emails about the project.
+
+For your chosen topic, we expect a comprehensive experimental study comparing at least three distinct model families. Depending on your task, these might include CNN-based models, transformers, or diffusion models. Please explain why you chose each approach, describe the experiments your group carried out, and discuss what you learned from the comparison. Simple models, such as a perceptron, a basic MLP, or a single convolutional layer, are welcome as additional baselines. They do not count toward the three required families.
+
+You’re welcome to build on an idea you’ve already published. In that case, please cite the original work and make clear what your group added for this project. For example, you could test a new model family, investigate a limitation you identified in the earlier work, or design an experiment to answer a new question. To receive full credit, your report should include new experiments and findings beyond the previously published results.
+ 
+You’re also welcome to use libraries such as PyTorch and TensorFlow.
+
+I hope this answers the questions I’ve received so far. If you have any others, please feel free to email me and include “Neural Networks Fall 26-27 Group Project” in the subject line so I can find your message easily.
+
+Best,
+
+----------
+
+Hi everyone,
+The group project submission portal is now open. Please submit one proposal per group by Wednesday night, 9 December. The deadline is firm. In a few sentences, describe your project idea, the model architectures and datasets you plan to use, the experiments you’ll run, and the results you plan to report.

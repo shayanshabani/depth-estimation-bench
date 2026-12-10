@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.3cm,top=1.0cm,bottom=1.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{multicol}
+\usepackage[hidelinks]{hyperref}
+\titlespacing*{\section}{0pt}{3pt}{1pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.4em}{}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\large\bfseries EEE 543 Neural Networks -- Preliminary Project Report}\\[2pt]
+{\bfseries Monocular Depth Estimation on the NYU Depth V2 Dataset}\\[2pt]
+Group 20: Mohammadshayan Shabani (22601496), Mohammadarman Yazdani (22601718)
+\end{center}
+\vspace{-8pt}
+
+\section{Project Idea}
+In this project we work on monocular depth estimation, where the goal is to predict the depth of every pixel
+from a single RGB image. This is difficult because a single image has no direct depth information, so the network must learn
+depth from cues such as object size, perspective and shading.
+We will implement models from three different families (CNNs, transformers and diffusion models) in PyTorch,
+train them on the same data and settings, and compare them in terms of accuracy, model size and speed.
+We will also add a small modification and test whether it improves the results.
+
+\section{Dataset}
+We use the \textbf{NYU Depth V2} dataset~\cite{silberman2012}. It contains indoor scenes recorded with a Microsoft Kinect
+camera, which gives RGB images and depth maps in meters (640$\times$480, depth up to about 10\,m).
+The labeled part has 1449 aligned RGB--depth pairs, and we use the standard split of 795 training and 654 test images~\cite{eigen2014}.
+Since 795 images are not enough to train a deep network, we also use a subset of about 50K frames from the raw videos
+of the training scenes, as done in~\cite{alhashim2018}. To reduce the computation, images are resized to 320$\times$240 and
+the networks output depth maps of size 160$\times$120. We use horizontal flips and color changes as data augmentation, and
+keep 10\% of the training data for validation.
+
+\section{Model Architectures}
+\textbf{Simple baseline:} a small U-Net~\cite{ronneberger2015} trained from scratch, as a lower bound.
+
+\textbf{Family 1 -- CNNs.} \emph{DenseDepth}~\cite{alhashim2018} uses a DenseNet-169 encoder pretrained on ImageNet and a simple
+upsampling decoder with skip connections, trained with a loss that combines L1, image gradient and SSIM terms.
+\emph{FastDepth}~\cite{wofk2019} uses a MobileNetV2 encoder and a light decoder. We chose CNNs because they are the standard
+approach for dense prediction and they are fast and easy to train on small GPUs.
+
+\textbf{Family 2 -- Transformers.} \emph{GLPDepth}~\cite{kim2022} uses a hierarchical transformer encoder (SegFormer MiT-b2,
+pretrained on ImageNet) with a light decoder. We chose it because self-attention can relate distant parts of the image
+(for example, the floor and the far wall), while CNNs only see a local region in each layer. It is also small
+($\sim$25M parameters).
+
+\textbf{Family 3 -- Diffusion models.} Following DepthGen~\cite{saxena2023} and DDP~\cite{ji2023}, we train a conditional
+denoising diffusion model: starting from random noise, a small U-Net removes noise step by step to produce the depth map,
+using RGB features from a pretrained ResNet-50 as the condition. We chose this family because it is generative, so it can
+produce sharper results and also give several possible depth maps for the same image, which can be used as an uncertainty estimate.
+To keep it cheap, we use DDIM sampling with 10--20 steps at test time.
+
+\textbf{Training setup.} We have one RTX 2080 GPU (8\,GB), so we use a batch size of 4--8, mixed precision, the Adam optimizer
+(learning rate $10^{-4}$) and around 15--20 epochs. Pretrained encoders are taken from \texttt{torchvision} and \texttt{timm};
+the decoders, diffusion process and losses will be written by us.
+
+\section{Proposed Modification}
+We will add \textbf{attention gates} to the skip connections of the CNN and transformer decoders, as in Attention U-Net~\cite{oktay2018}.
+Each gate learns a spatial mask that decides which encoder features are passed to the decoder, which we expect to help
+the model focus on object edges and ignore unimportant textures. This adds very few parameters.
+
+\section{Experiments}
+\begin{enumerate}
+  \item Train all models with the same data, image size and training settings, and compare the three families.
+  \item Compare a pretrained encoder with a randomly initialized one for the CNN and transformer models.
+  \item For the diffusion model, study the effect of the number of sampling steps on accuracy and speed.
+  \item Compare DenseDepth and GLPDepth with and without attention gates.
+  \item Compare training on only the 795 labeled images with training on the 50K raw frames.
+\end{enumerate}
+
+\section{Results to Report}
+We will evaluate all models on the 654 test images with the standard metrics: absolute relative error (AbsRel), RMSE,
+$\log_{10}$ error, and threshold accuracy $\delta_i$ (percentage of pixels with $\max(\hat d/d,\, d/\hat d) < 1.25^i$, $i=1,2,3$).
+We will also report the number of parameters, inference speed (FPS), training curves, and example depth maps and error maps.
+All experiments will use 3 seeds (mean and standard deviation). In the discussion, we will
+compare the families by where they make errors (object edges, far regions, reflective surfaces) and explain what we learned
+about the trade-off between accuracy, speed and model size. We expect the transformer to be the most accurate, the CNNs to be
+the fastest, and the diffusion model to give sharper edges but to be much slower at test time.
+
+\vspace{-6pt}
+\renewcommand{\refname}{\normalsize References}
+{\scriptsize
+\begin{multicols}{2}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{silberman2012} N.~Silberman \emph{et al.}, ``Indoor segmentation and support inference from RGBD images,'' \emph{ECCV}, 2012.
+\bibitem{eigen2014} D.~Eigen, C.~Puhrsch, R.~Fergus, ``Depth map prediction from a single image using a multi-scale deep network,'' \emph{NeurIPS}, 2014.
+\bibitem{alhashim2018} I.~Alhashim, P.~Wonka, ``High quality monocular depth estimation via transfer learning,'' \emph{arXiv:1812.11941}, 2018.
+\bibitem{ronneberger2015} O.~Ronneberger, P.~Fischer, T.~Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' \emph{MICCAI}, 2015.
+\bibitem{wofk2019} D.~Wofk \emph{et al.}, ``FastDepth: Fast monocular depth estimation on embedded systems,'' \emph{ICRA}, 2019.
+\bibitem{kim2022} D.~Kim \emph{et al.}, ``Global-local path networks for monocular depth estimation with vertical CutDepth,'' \emph{arXiv:2201.07436}, 2022.
+\bibitem{saxena2023} S.~Saxena \emph{et al.}, ``Monocular depth estimation using diffusion models,'' \emph{arXiv:2302.14816}, 2023.
+\bibitem{ji2023} Y.~Ji \emph{et al.}, ``DDP: Diffusion model for dense visual prediction,'' \emph{ICCV}, 2023.
+\bibitem{oktay2018} O.~Oktay \emph{et al.}, ``Attention U-Net: Learning where to look for the pancreas,'' \emph{MIDL}, 2018.
+\end{thebibliography}
+\end{multicols}}
+\end{document}
