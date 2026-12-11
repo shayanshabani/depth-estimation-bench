@@ -6,7 +6,7 @@ This is our Neural Networks course project. We want to compare CNN, transformer,
 
 We can download and prepare the labeled part of NYU Depth V2. It has 795 pairs in the official training split and 654 in the test split. We hold out whole scenes from the 795 training pairs for validation, aiming for 10% of the pairs. The split uses a fixed seed so every model can use the same data.
 
-We can also prepare the 50K frame archive for the larger training run. The models will come later.
+We can also prepare the 50K frame archive for the larger training run. The first model is a small U-Net trained from scratch. [U-Net paper](https://arxiv.org/abs/1505.04597)
 
 ## Prepare the labeled data
 
@@ -25,7 +25,7 @@ The script saves downloads in `data/nyu_depth_v2/raw/` and writes the image pair
 
 If you already have `nyu_depth_v2_labeled.mat` and `splits.mat`, put them in `data/nyu_depth_v2/raw/` and run `python scripts/prepare_nyu.py --skip-download`. Use `--root /path/to/nyu_depth_v2` if you want to store the data in another folder.
 
-We resize the full frames and save RGB images as 320 × 240 PNGs and depth maps as 160 × 120 16-bit PNGs. Depth is stored in millimeters, so divide by 1000 to get meters. Zero marks pixels with missing depth or depth outside our 0–10 m range. We will apply random flips and color changes during training.
+We resize the full frames and save RGB images as 320 × 240 PNGs and depth maps as 160 × 120 16-bit PNGs. Depth is stored in millimeters, so divide by 1000 to get meters. Zero marks pixels with missing depth or depth outside our 0–10 m range. The PyTorch loader reads a pair on demand and converts the depth back to meters. During training it flips both images together and changes the RGB brightness, contrast, and color.
 
 ## Prepare the 50K training frames
 
@@ -45,6 +45,28 @@ The script reads one pair at a time from the ZIP and writes the same image sizes
 
 Keep about 20 GB free for both datasets and the prepared files. Git ignores the whole `data/` folder. The 50K subset comes from Alhashim and Wonka (2018). [DenseDepth paper](https://arxiv.org/abs/1812.11941)
 
-Data prep runs on the CPU and processes one pair at a time. On the RTX 2080 (8 GB), we plan to start training with batch size 4 and mixed precision.
+## Train the small U-Net
+
+Activate the same virtual environment you used for data prep. On the RTX 2080 machine (Linux or Windows), install the PyTorch CUDA build below with an up-to-date NVIDIA driver. [PyTorch install commands](https://pytorch.org/get-started/previous-versions/)
+
+```bash
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
+python train_unet.py --device cuda
+```
+
+This trains on the labeled split with batch size 4, FP16 mixed precision, and Adam at a learning rate of 0.0001 for 15 epochs. The U-Net takes a 320 × 240 RGB image and predicts depth at 160 × 120. The loss is mean absolute error in meters over pixels with valid depth. If GPU memory runs out, try `--batch-size 2`.
+
+To train on the larger split, prepare the 50K data and run `python train_unet.py --device cuda --train-set 50k`. Both runs use the same labeled validation set. If the data is on another drive, pass the same `--root` as in the prep commands.
+
+Each run saves a `history.csv` and the checkpoint with the lowest validation MAE under `runs/`, which Git ignores. The default labeled run goes to `runs/unet-labeled-seed42/`. Use `--output runs/my-run` to start another run in a new folder, or `--seed` to change the seed.
+
+When the run is finished, score the best checkpoint on the 654 test images.
+
+```bash
+python train_unet.py --device cuda --evaluate runs/unet-labeled-seed42/best.pt
+```
+
+The script prints MAE and RMSE in meters, AbsRel, log10 error, and the three delta accuracies as fractions. The scores use all valid pixels across the split. Use the matching checkpoint path for the 50K run.
+
 
 For the dataset, cite Silberman et al., *Indoor Segmentation and Support Inference from RGBD Images* (ECCV 2012). [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html)
