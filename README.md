@@ -6,9 +6,9 @@ This is our Neural Networks course project. We want to compare CNN, transformer,
 
 We can download and prepare the labeled part of NYU Depth V2. It has 795 pairs in the official training split and 654 in the test split. We hold out whole scenes from the 795 training pairs for validation, aiming for 10% of the pairs. The split uses a fixed seed so every model can use the same data.
 
-The 50K training frames and the models will come later.
+We can also prepare the 50K frame archive for the larger training run. The models will come later.
 
-## Prepare the data
+## Prepare the labeled data
 
 From the repo folder, run these commands with Python 3.12. The download is about 3 GB. Leave a few extra GB free for the prepared files.
 
@@ -23,9 +23,27 @@ On Windows PowerShell, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activat
 
 The script saves downloads in `data/nyu_depth_v2/raw/` and writes the image pairs and `train.csv`, `val.csv`, and `test.csv` in `data/nyu_depth_v2/prepared/`. The CSV paths are relative to `prepared/`.
 
-If you already have `nyu_depth_v2_labeled.mat` and `splits.mat`, put them in `data/nyu_depth_v2/raw/` and run `python scripts/prepare_nyu.py --skip-download`. Use `--root /path/to/nyu_depth_v2` if you want to store the data on another folder.
+If you already have `nyu_depth_v2_labeled.mat` and `splits.mat`, put them in `data/nyu_depth_v2/raw/` and run `python scripts/prepare_nyu.py --skip-download`. Use `--root /path/to/nyu_depth_v2` if you want to store the data in another folder.
 
 We resize the full frames and save RGB images as 320 × 240 PNGs and depth maps as 160 × 120 16-bit PNGs. Depth is stored in millimeters, so divide by 1000 to get meters. Zero marks pixels with missing depth or depth outside our 0–10 m range. We will apply random flips and color changes during training.
+
+## Prepare the 50K training frames
+
+1. Run the labeled data script first. The 50K script uses its scene lists to keep the same validation and test sets in both runs.
+2. Download the ZIP (about 4.4 GB) from [Kaggle](https://www.kaggle.com/datasets/soumikrakshit/nyu-depth-v2). You can also use `nyu_data.zip` from the [DenseDepth data section](https://github.com/ialhashim/DenseDepth#data). Keep the file as a ZIP.
+3. Put the ZIP at `data/nyu_depth_v2/raw/nyu_data.zip`, then run:
+
+```bash
+python scripts/prepare_nyu_50k.py
+```
+
+Use `--archive /path/to/download.zip` if the ZIP is elsewhere or has a different name. If you used `--root` for the labeled data, pass the same `--root` here.
+
+The archive lists 50,688 pairs. After matching recordings to rooms, we keep 43,471 pairs from the labeled training scenes. That leaves out recordings from validation and test rooms and rooms we cannot match. For both runs, use `prepared/val.csv` and `prepared/test.csv` for validation and testing.
+
+The script reads one pair at a time from the ZIP and writes the same image sizes and depth units as the labeled script. The 8-bit depth in this archive has steps of about 4 cm. Saving it in millimeters keeps the units consistent across runs. The result is in `data/nyu_depth_v2/prepared_50k/`, with paths in `train.csv` relative to that folder.
+
+Keep about 20 GB free for both datasets and the prepared files. Git ignores the whole `data/` folder. The 50K subset comes from Alhashim and Wonka (2018). [DenseDepth paper](https://arxiv.org/abs/1812.11941)
 
 Data prep runs on the CPU and processes one pair at a time. On the RTX 2080 (8 GB), we plan to start training with batch size 4 and mixed precision.
 

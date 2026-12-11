@@ -82,14 +82,12 @@ def hold_out_scenes(train, scenes):
     )
 
 
-def save_pair(image, depth, rgb_path, depth_path):
-    # h5py reads the MATLAB axes in reverse order.
-    rgb = Image.fromarray(image.transpose(2, 1, 0))
+def save_pair(rgb, depth, rgb_path, depth_path):
     rgb.resize(RGB_SIZE, Image.Resampling.BILINEAR).save(rgb_path)
 
     # Keep depth edges and missing pixels when shrinking the depth map.
     depth = np.asarray(
-        Image.fromarray(depth.T.astype(np.float32)).resize(DEPTH_SIZE, Image.Resampling.NEAREST)
+        Image.fromarray(depth.astype(np.float32, copy=False)).resize(DEPTH_SIZE, Image.Resampling.NEAREST)
     )
     valid = np.isfinite(depth) & (depth > 0) & (depth <= MAX_DEPTH_M)
     millimeters = np.zeros(depth.shape, dtype=np.uint16)
@@ -108,7 +106,9 @@ def write_split(output, name, indices, scenes, images, depths):
             filename = f"{index + 1:04d}.png"
             rgb_path = f"{name}/rgb/{filename}"
             depth_path = f"{name}/depth/{filename}"
-            save_pair(images[index], depths[index], output / rgb_path, output / depth_path)
+            # h5py reads the MATLAB axes in reverse order.
+            rgb = Image.fromarray(images[index].transpose(2, 1, 0))
+            save_pair(rgb, depths[index].T, output / rgb_path, output / depth_path)
             writer.writerow([index + 1, scenes[index], rgb_path, depth_path])
     print(f"{name}: {len(indices)} pairs", flush=True)
 
