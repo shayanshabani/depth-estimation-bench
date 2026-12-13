@@ -1,6 +1,6 @@
 # Depth Estimation Benchmark
 
-Our Neural Networks course project compares models that predict depth from one RGB image. So far we have a small U-Net, DenseDepth with DenseNet-169, and a FastDepth variant with MobileNetV2 and a light decoder. DenseDepth and FastDepth start from ImageNet weights. [U-Net](https://arxiv.org/abs/1505.04597) · [DenseDepth](https://arxiv.org/abs/1812.11941) · [FastDepth](https://arxiv.org/abs/1903.03273)
+Our Neural Networks course project compares models that predict depth from one RGB image. We have a small U-Net baseline, two CNN models, and GLPDepth as the first transformer model.
 
 ## Ubuntu setup
 
@@ -31,7 +31,7 @@ The larger split keeps 43,471 frames from training scenes and uses the same labe
 
 ## Train and test
 
-Set `model` to `unet`, `densedepth`, or `fastdepth`. Set `train_set` to `50k` for the larger split.
+Pick a `model` from the subsections below. Set `train_set` to `50k` for the larger split.
 
 ```bash
 model=fastdepth
@@ -42,6 +42,28 @@ python "train_${model}.py" --device cuda --train-set "$train_set" --seed "$seed"
 python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-seed${seed}/best.pt"
 ```
 
-The defaults are 15 epochs, Adam at `1e-4`, batch size 4, and FP16 on CUDA. If memory runs out, add `--batch-size 2`. DenseDepth adds depth-gradient and SSIM terms to the L1 loss. The first training run for each pretrained model downloads its encoder weights.
+The defaults are 15 epochs, Adam at `1e-4`, batch size 4, and FP16 on CUDA. If memory runs out, add `--batch-size 2`. The first training run for each pretrained model downloads its encoder weights.
 
 Each run saves `history.csv` and the checkpoint with the lowest validation MAE. Use a new `--output` folder to rerun the same setup, and pass that checkpoint path when testing. The test command prints MAE, RMSE, AbsRel, log10 error, and the three delta accuracies. Git ignores `data/` and `runs/`.
+
+### Small U-Net
+
+Set `model=unet`. The small U-Net trains from scratch with L1 depth loss. [U-Net paper](https://arxiv.org/abs/1505.04597)
+
+### DenseDepth
+
+Set `model=densedepth`. It uses a pretrained DenseNet-169 and a narrower decoder. The training loss combines L1, depth gradients, and SSIM. [DenseDepth paper](https://arxiv.org/abs/1812.11941)
+
+### FastDepth
+
+Set `model=fastdepth`. This version uses a pretrained MobileNetV2 and a lightweight decoder with additive skip connections. It trains with L1 depth loss. [FastDepth paper](https://arxiv.org/abs/1903.03273)
+
+### GLPDepth
+
+Install the encoder package once in the same virtual environment.
+
+```bash
+python -m pip install segmentation-models-pytorch==0.5.0
+```
+
+Set `model=glpdepth`. We use the smaller ImageNet-pretrained MiT-B2 from our proposal, a selective fusion decoder, and SiLog depth loss. It uses the same training augmentations and validation split as the other models. [GLPDepth paper](https://arxiv.org/abs/2201.07436) · [MiT-B2 weights](https://huggingface.co/smp-hub/mit_b2.imagenet)

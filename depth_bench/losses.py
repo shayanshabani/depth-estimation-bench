@@ -35,3 +35,12 @@ def densedepth_loss(prediction, target, valid):
     horizontal = masked_mean(residual.diff(dim=-1).abs(), valid[..., 1:] & valid[..., :-1])
     vertical = masked_mean(residual.diff(dim=-2).abs(), valid[..., 1:, :] & valid[..., :-1, :])
     return 0.1 * point_loss + horizontal + vertical + ssim_loss(prediction, target, valid)
+
+
+def silog_loss(prediction, target, valid):
+    # Use the variance form of SiLog with lambda = 0.5.
+    log_error = prediction.float().log() - target.float().clamp_min(1e-6).log()
+    mean = masked_mean(log_error, valid)
+    variance = masked_mean((log_error - mean).square(), valid)
+    # Keep the gradient finite when the prediction is already exact.
+    return (variance + 0.5 * mean.square() + 1e-6).sqrt() - 1e-3
