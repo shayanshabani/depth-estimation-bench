@@ -1,6 +1,6 @@
 # Depth Estimation Benchmark
 
-Our Neural Networks course project compares models that predict depth from one RGB image. We have a small U-Net baseline, two CNN models, and GLPDepth as the first transformer model.
+Our Neural Networks course project compares models that predict depth from one RGB image. We have a small U-Net baseline, two CNN models, a transformer model, and a conditional diffusion model.
 
 ## Ubuntu setup
 
@@ -67,3 +67,16 @@ python -m pip install segmentation-models-pytorch==0.5.0
 ```
 
 Set `model=glpdepth`. We use the smaller ImageNet-pretrained MiT-B2 from our proposal, a selective fusion decoder, and SiLog depth loss. It uses the same training augmentations and validation split as the other models. [GLPDepth paper](https://arxiv.org/abs/2201.07436) · [MiT-B2 weights](https://huggingface.co/smp-hub/mit_b2.imagenet)
+
+
+### Conditional diffusion
+
+Set `model=diffusion`. A frozen ImageNet-pretrained ResNet-50 supplies RGB features to a small U-Net. The U-Net learns to predict noise on valid depth pixels. At test time it starts from random noise and uses DDIM to produce depth. The ResNet runs once per batch. [DepthGen](https://arxiv.org/abs/2302.14816) · [DDP](https://arxiv.org/abs/2303.17559) · [DDIM](https://arxiv.org/abs/2010.02502)
+
+The shared commands use 10 DDIM steps for validation and testing. To compare with 20 steps, test the same checkpoint with the same batch size.
+
+```bash
+python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-seed${seed}/best.pt" --ddim-steps 20
+```
+
+Use `--sample-seed` to try a different starting noise. The default is 42. In `history.csv`, `train_mae` comes from the denoised training pairs and `val_mae` comes from DDIM samples.

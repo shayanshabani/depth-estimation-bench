@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from functools import partial
 from pathlib import Path
 import random
 
@@ -25,16 +26,18 @@ def make_loader(manifest, args, device, *, train=False):
     )
 
 
+def move_batch(batch, device):
+    return tuple(batch[key].to(device, non_blocking=True) for key in ("rgb", "depth", "valid"))
+
+
 def predict_batch(model, batch, device, amp):
-    rgb = batch["rgb"].to(device, non_blocking=True)
-    depth = batch["depth"].to(device, non_blocking=True)
-    valid = batch["valid"].to(device, non_blocking=True)
+    rgb, depth, valid = move_batch(batch, device)
     with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
         prediction = model(rgb)
     return prediction, depth, valid
 
 
-def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn):
+def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn, *, diffusion=False):
     model.train()
     totals = torch.zeros(3, device=device, dtype=torch.float64)
     for step, batch in enumerate(loader, start=1):
@@ -42,10 +45,16 @@ def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn):
             continue
 
         optimizer.zero_grad(set_to_none=True)
-        prediction, target, valid = predict_batch(model, batch, device, amp)
+        rgb, target, valid = move_batch(batch, device)
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            if diffusion:
+                prediction, loss = model.training_loss(rgb, target, valid)
+            else:
+                prediction = model(rgb)
         error_sum = ((prediction - target).abs() * valid).sum()
         count = valid.sum()
-        loss = error_sum / count if loss_fn is None else loss_fn(prediction, target, valid)
+        if not diffusion:
+            loss = error_sum / count if loss_fn is None else loss_fn(prediction, target, valid)
         scaler.scale(loss).backward()
         scaler.step(optimizer)
         scaler.update()
@@ -61,11 +70,15 @@ def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn):
 
 
 @torch.inference_mode()
-def evaluate(model, loader, device, amp):
+def evaluate(model, loader, device, amp, *, ddim_steps=None, sample_seed=42):
     model.eval()
+    predict = model
+    if ddim_steps is not None:
+        generator = torch.Generator(device=device).manual_seed(sample_seed)
+        predict = partial(model, steps=ddim_steps, generator=generator)
     totals = torch.zeros(len(METRICS) + 1, device=device, dtype=torch.float64)
     for batch in loader:
-        prediction, target, valid = predict_batch(model, batch, device, amp)
+        prediction, target, valid = predict_batch(predict, batch, device, amp)
         prediction, target = prediction[valid], target[valid]
         error = (prediction - target).abs()
         ratio = torch.maximum(prediction / target, target / prediction)
@@ -99,15 +112,21 @@ def train(model, args, device, amp, model_name, loss_fn):
     output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}"
     output.mkdir(parents=True, exist_ok=False)
     best_mae = float("inf")
+    diffusion = args.ddim_steps is not None
+    log_loss = diffusion or loss_fn is not None
     print(f"Training {model_name} on {device} with {len(train_loader.dataset)} pairs. FP16: {amp}", flush=True)
     with (output / "history.csv").open("w", newline="", encoding="utf-8") as history:
         writer = csv.writer(history)
-        loss_column = ["train_loss"] if loss_fn is not None else []
+        loss_column = ["train_loss"] if log_loss else []
         writer.writerow(["epoch", "train_mae", *loss_column, *(f"val_{name}" for name in METRICS)])
         for epoch in range(1, args.epochs + 1):
-            train_mae, train_loss = train_epoch(model, train_loader, optimizer, scaler, device, amp, loss_fn)
-            scores = evaluate(model, val_loader, device, amp)
-            extra = [train_loss] if loss_fn is not None else []
+            train_mae, train_loss = train_epoch(
+                model, train_loader, optimizer, scaler, device, amp, loss_fn, diffusion=diffusion
+            )
+            scores = evaluate(
+                model, val_loader, device, amp, ddim_steps=args.ddim_steps, sample_seed=args.sample_seed
+            )
+            extra = [train_loss] if log_loss else []
             writer.writerow([epoch, train_mae, *extra, *(scores[name] for name in METRICS)])
             history.flush()
             val_mae = scores["mae"]
@@ -122,7 +141,7 @@ def train(model, args, device, amp, model_name, loss_fn):
     print(f"Run saved in {output}")
 
 
-def run(model_name, build_model, *, loss_fn=None):
+def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
     parser = argparse.ArgumentParser(description=f'Train {model_name} or evaluate a saved checkpoint.')
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Same root as the dataset prep scripts")
     parser.add_argument("--train-set", choices=("labeled", "50k"), default="labeled")
@@ -135,8 +154,14 @@ def run(model_name, build_model, *, loss_fn=None):
     parser.add_argument("--no-amp", action="store_true", help="Use full precision on CUDA")
     parser.add_argument("--output", type=Path, help="New directory for the checkpoint and history")
     parser.add_argument("--evaluate", type=Path, metavar="CHECKPOINT", help="Evaluate this checkpoint on test.csv")
+    parser.set_defaults(ddim_steps=None, sample_seed=42)
+    if diffusion_steps is not None:
+        parser.add_argument("--ddim-steps", type=int, default=10, help="Sampling steps for validation and test")
+        parser.add_argument("--sample-seed", type=int, default=42, help="Seed for the initial DDIM noise")
     args = parser.parse_args()
 
+    if diffusion_steps is not None and not 1 <= args.ddim_steps <= diffusion_steps:
+        parser.error(f"DDIM needs between 1 and {diffusion_steps} steps.")
     if min(args.epochs, args.batch_size, args.lr) <= 0 or args.workers < 0:
         parser.error("Epochs, batch size, and learning rate must be positive. Workers cannot be negative.")
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -152,7 +177,9 @@ def run(model_name, build_model, *, loss_fn=None):
         if args.evaluate:
             model.load_state_dict(torch.load(args.evaluate, map_location=device, weights_only=True))
             test_loader = make_loader(args.root / "prepared" / "test.csv", args, device)
-            scores = evaluate(model, test_loader, device, amp)
+            scores = evaluate(
+                model, test_loader, device, amp, ddim_steps=args.ddim_steps, sample_seed=args.sample_seed
+            )
             print(f"Test results on {len(test_loader.dataset)} pairs")
             for name, value in scores.items():
                 print(f"{name}: {value:.6f}")
