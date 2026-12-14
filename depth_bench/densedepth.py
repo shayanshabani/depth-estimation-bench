@@ -5,6 +5,7 @@ from torch import nn
 from torch.nn import functional as F
 from torchvision.models import DenseNet169_Weights, densenet169
 
+from .attention import SkipAttention
 from .data import MAX_DEPTH_M
 
 
@@ -24,7 +25,7 @@ class UpBlock(nn.Module):
 
 
 class DenseDepth(nn.Module):
-    def __init__(self, pretrained=True):
+    def __init__(self, pretrained=True, *, attention_gates=False):
         super().__init__()
         weights = DenseNet169_Weights.IMAGENET1K_V1
         self.encoder = densenet169(weights=weights if pretrained else None).features
@@ -42,6 +43,7 @@ class DenseDepth(nn.Module):
         self.up4 = UpBlock(64, 64, 32)
         self.up2 = UpBlock(32, 64, 16)
         self.output = nn.Conv2d(16, 1, 3, padding=1)
+        self.attention = SkipAttention(((256, 256), (128, 128), (64, 64), (64, 32)), attention_gates)
 
     def forward(self, rgb):
         rgb = (rgb - self.mean) / self.std
@@ -53,8 +55,8 @@ class DenseDepth(nn.Module):
         final = e.norm5(e.denseblock4(e.transition3(e.denseblock3(sixteenth))))
 
         decoded = self.bridge(F.relu(final))
-        decoded = self.up16(decoded, sixteenth)
-        decoded = self.up8(decoded, eighth)
-        decoded = self.up4(decoded, quarter)
-        decoded = self.up2(decoded, half)
+        decoded = self.up16(decoded, self.attention(0, sixteenth, decoded))
+        decoded = self.up8(decoded, self.attention(1, eighth, decoded))
+        decoded = self.up4(decoded, self.attention(2, quarter, decoded))
+        decoded = self.up2(decoded, self.attention(3, half, decoded))
         return 0.001 + (MAX_DEPTH_M - 0.001) * self.output(decoded).float().sigmoid()

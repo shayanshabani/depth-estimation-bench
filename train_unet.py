@@ -6,7 +6,7 @@ from depth_bench.unet import SmallUNet
 
 
 def main():
-    run("unet", lambda _: SmallUNet())
+    run("unet", lambda _, attention_gates: SmallUNet(attention_gates=attention_gates))
 
 
 if __name__ == "__main__":

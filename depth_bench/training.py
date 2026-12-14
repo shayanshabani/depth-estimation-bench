@@ -109,12 +109,14 @@ def train(model, args, device, amp, model_name, loss_fn):
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
-    output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}"
+    suffix = "-gated" if args.attention_gates else ""
+    output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}{suffix}"
     output.mkdir(parents=True, exist_ok=False)
     best_mae = float("inf")
     diffusion = args.ddim_steps is not None
     log_loss = diffusion or loss_fn is not None
-    print(f"Training {model_name} on {device} with {len(train_loader.dataset)} pairs. FP16: {amp}", flush=True)
+    print(f"Training {model_name} on {device} with {len(train_loader.dataset)} pairs. "
+          f"FP16: {amp}. Attention gates: {args.attention_gates}", flush=True)
     with (output / "history.csv").open("w", newline="", encoding="utf-8") as history:
         writer = csv.writer(history)
         loss_column = ["train_loss"] if log_loss else []
@@ -153,6 +155,7 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     parser.add_argument("--no-amp", action="store_true", help="Use full precision on CUDA")
     parser.add_argument("--output", type=Path, help="New directory for the checkpoint and history")
+    parser.add_argument("--attention-gates", action="store_true", help="Enable attention gates on decoder skips")
     parser.add_argument("--evaluate", type=Path, metavar="CHECKPOINT", help="Evaluate this checkpoint on test.csv")
     parser.set_defaults(ddim_steps=None, sample_seed=42)
     if diffusion_steps is not None:
@@ -173,9 +176,14 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     try:
-        model = build_model(args.evaluate is None).to(device)
         if args.evaluate:
-            model.load_state_dict(torch.load(args.evaluate, map_location=device, weights_only=True))
+            weights = torch.load(args.evaluate, map_location="cpu", weights_only=True)
+            gated = any(key.startswith("attention.gates.") for key in weights)
+            if args.attention_gates and not gated:
+                parser.error("This checkpoint was trained without attention gates.")
+            model = build_model(False, attention_gates=gated)
+            model.load_state_dict(weights)
+            model.to(device)
             test_loader = make_loader(args.root / "prepared" / "test.csv", args, device)
             scores = evaluate(
                 model, test_loader, device, amp, ddim_steps=args.ddim_steps, sample_seed=args.sample_seed
@@ -184,6 +192,7 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
             for name, value in scores.items():
                 print(f"{name}: {value:.6f}")
         else:
+            model = build_model(True, attention_gates=args.attention_gates).to(device)
             train(model, args, device, amp, model_name, loss_fn)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{model_name} run failed: {error}\n")

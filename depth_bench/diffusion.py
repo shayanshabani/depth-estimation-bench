@@ -7,6 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 from torchvision.models import ResNet50_Weights, resnet50
 
+from .attention import SkipAttention
 from .data import MAX_DEPTH_M
 from .losses import masked_mean
 
@@ -38,7 +39,7 @@ def resize(features, size):
 
 
 class DiffusionDepth(nn.Module):
-    def __init__(self, pretrained=True):
+    def __init__(self, pretrained=True, *, attention_gates=False):
         super().__init__()
         weights = ResNet50_Weights.IMAGENET1K_V2
         backbone = resnet50(weights=weights if pretrained else None)
@@ -70,6 +71,7 @@ class DiffusionDepth(nn.Module):
         self.dec2 = DenoiseBlock(96 + 64, 64)
         self.dec1 = DenoiseBlock(64 + 32, 32)
         self.output = nn.Conv2d(32, 1, 3, padding=1)
+        self.attention = SkipAttention(((64, 96), (32, 64)), attention_gates)
 
     def train(self, mode=True):
         super().train(mode)
@@ -96,8 +98,10 @@ class DiffusionDepth(nn.Module):
         enc1 = self.enc1(torch.cat((noisy_depth.to(local.dtype), local), dim=1), time)
         enc2 = self.enc2(torch.cat((F.avg_pool2d(enc1, 2), middle), dim=1), time)
         bridge = self.middle(torch.cat((F.avg_pool2d(enc2, 2), global_features), dim=1), time)
-        dec2 = self.dec2(torch.cat((resize(bridge, enc2.shape[-2:]), enc2), dim=1), time)
-        dec1 = self.dec1(torch.cat((resize(dec2, enc1.shape[-2:]), enc1), dim=1), time)
+        skip2 = self.attention(0, enc2, bridge)
+        dec2 = self.dec2(torch.cat((resize(bridge, skip2.shape[-2:]), skip2), dim=1), time)
+        skip1 = self.attention(1, enc1, dec2)
+        dec1 = self.dec1(torch.cat((resize(dec2, skip1.shape[-2:]), skip1), dim=1), time)
         return self.output(dec1).float()
 
     @staticmethod

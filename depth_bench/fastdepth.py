@@ -5,6 +5,7 @@ from torch import nn
 from torch.nn import functional as F
 from torchvision.models import MobileNet_V2_Weights, mobilenet_v2
 
+from .attention import SkipAttention
 from .data import MAX_DEPTH_M
 
 
@@ -26,7 +27,7 @@ class UpsampleBlock(nn.Module):
 
 
 class FastDepth(nn.Module):
-    def __init__(self, pretrained=True):
+    def __init__(self, pretrained=True, *, attention_gates=False):
         super().__init__()
         weights = MobileNet_V2_Weights.IMAGENET1K_V2
         backbone = mobilenet_v2(weights=weights if pretrained else None)
@@ -43,6 +44,7 @@ class FastDepth(nn.Module):
         self.up4 = UpsampleBlock(32, 24)
         self.up2 = UpsampleBlock(24, 16)
         self.output = nn.Conv2d(16, 1, 1)
+        self.attention = SkipAttention(((96, 320), (32, 96), (24, 32), (16, 24)), attention_gates)
 
     def forward(self, rgb):
         features = (rgb - self.mean) / self.std
@@ -54,8 +56,8 @@ class FastDepth(nn.Module):
                 skips.append(features)
         half, quarter, eighth, sixteenth = skips
 
-        depth = self.up16(features, sixteenth)
-        depth = self.up8(depth, eighth)
-        depth = self.up4(depth, quarter)
-        depth = self.up2(depth, half)
+        depth = self.up16(features, self.attention(0, sixteenth, features))
+        depth = self.up8(depth, self.attention(1, eighth, depth))
+        depth = self.up4(depth, self.attention(2, quarter, depth))
+        depth = self.up2(depth, self.attention(3, half, depth))
         return 0.001 + (MAX_DEPTH_M - 0.001) * self.output(depth).float().sigmoid()

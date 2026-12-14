@@ -80,3 +80,16 @@ python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-
 ```
 
 Use `--sample-seed` to try a different starting noise. The default is 42. In `history.csv`, `train_mae` comes from the denoised training pairs and `val_mae` comes from DDIM samples.
+
+## Compare attention gates
+
+Add `--attention-gates` during training to gate the decoder skip features. The flag works with all five models. In diffusion it gates the denoising U-Net skips. DenseDepth and GLPDepth are the two comparisons in our proposal. [Attention U-Net paper](https://arxiv.org/abs/1804.03999)
+
+First run the shared commands without the flag. Then keep the same model, split, seed, and batch size and run the gated version.
+
+```bash
+python "train_${model}.py" --device cuda --train-set "$train_set" --seed "$seed" --attention-gates
+python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-seed${seed}-gated/best.pt"
+```
+
+Evaluation picks the variant from the checkpoint. For diffusion, also keep the DDIM step count and sampling seed the same across the two runs.

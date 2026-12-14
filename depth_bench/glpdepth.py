@@ -5,6 +5,7 @@ from segmentation_models_pytorch.encoders import get_encoder
 from torch import nn
 from torch.nn import functional as F
 
+from .attention import SkipAttention
 from .data import MAX_DEPTH_M
 
 
@@ -33,7 +34,7 @@ class SelectiveFeatureFusion(nn.Module):
 
 
 class GLPDepth(nn.Module):
-    def __init__(self, pretrained=True):
+    def __init__(self, pretrained=True, *, attention_gates=False):
         super().__init__()
         self.encoder = get_encoder("mit_b2", weights="imagenet" if pretrained else None)
         self.register_buffer(
@@ -55,15 +56,16 @@ class GLPDepth(nn.Module):
             nn.ReLU(inplace=True),
             nn.Conv2d(channels, 1, 3, padding=1),
         )
+        self.attention = SkipAttention(((channels, channels),) * 3, attention_gates)
 
     def forward(self, rgb):
         normalized = (rgb - self.mean) / self.std
         # The encoder also returns the input and an empty stride-2 feature.
         _, _, quarter, eighth, sixteenth, lowest = self.encoder(normalized)
         decoded = self.project32(lowest)
-        decoded = self.fuse16(self.project16(sixteenth), decoded)
-        decoded = self.fuse8(self.project8(eighth), decoded)
-        decoded = self.fuse4(quarter, decoded)
+        decoded = self.fuse16(self.attention(0, self.project16(sixteenth), decoded), decoded)
+        decoded = self.fuse8(self.attention(1, self.project8(eighth), decoded), decoded)
+        decoded = self.fuse4(self.attention(2, quarter, decoded), decoded)
 
         # Upsample only the depth logits to keep the last layers small.
         logits = self.head(decoded).float()
