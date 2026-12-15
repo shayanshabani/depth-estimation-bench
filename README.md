@@ -11,7 +11,10 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install segmentation-models-pytorch==0.5.0
 ```
+
+Install `segmentation-models-pytorch` after PyTorch so `pip` keeps the CUDA 12.6 build.
 
 ## Dataset
 
@@ -57,10 +60,9 @@ python train_fastdepth.py --device cuda
 
 ### GLPDepth
 
-We use the smaller ImageNet-pretrained MiT-B2 encoder from our proposal, a selective fusion decoder, and SiLog loss. GLPDepth needs one extra package. [GLPDepth paper](https://arxiv.org/abs/2201.07436)
+We use the smaller ImageNet-pretrained MiT-B2 encoder from our proposal, a selective fusion decoder, and SiLog loss. [GLPDepth paper](https://arxiv.org/abs/2201.07436)
 
 ```bash
-python -m pip install segmentation-models-pytorch==0.5.0
 python train_glpdepth.py --device cuda
 ```
 
@@ -80,4 +82,4 @@ Each run saves its training history and the checkpoint with the lowest validatio
 python train_densedepth.py --device cuda --evaluate runs/densedepth-labeled-seed42/best.pt
 ```
 
-The evaluator reports MAE, AbsRel, RMSE, log10 error, and three delta accuracies. The [Ubuntu experiment guide](docs/ubuntu-experiments.md) gives the run order and commands for the three seeds, the larger training set, and the comparisons in the proposal. Git ignores `data/` and `runs/`.
+The evaluator prints MAE, AbsRel, RMSE, log10 error, three delta accuracies, parameter counts, and inference speed (FPS). It also saves `test_metrics.csv`, per-image scores in `test_per_image.csv`, and five sample depth and error previews under `examples/` inside the run folder (diffusion runs add `_ddim<steps>` to those names). The [Ubuntu experiment guide](docs/ubuntu-experiments.md) gives the run order and commands for the three seeds, the larger training set, and the comparisons in the proposal. Git ignores `data/` and `runs/`.

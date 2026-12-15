@@ -5,14 +5,23 @@ import csv
 from functools import partial
 from pathlib import Path
 import random
+import time
 
+import numpy as np
+from PIL import Image
 import torch
 from torch.utils.data import DataLoader
 
-from .data import DEFAULT_ROOT, NYUDepthDataset
+from .data import DEFAULT_ROOT, MAX_DEPTH_M, NYUDepthDataset
 
 
 METRICS = ("mae", "abs_rel", "rmse", "log10", "delta1", "delta2", "delta3")
+ERROR_MAX_M = 2.0
+COLOR_STOPS = np.array([0.0, 0.25, 0.5, 0.75, 1.0], dtype=np.float32)
+COLOR_VALUES = np.array(
+    [[15, 12, 45], [95, 24, 125], [185, 55, 85], [245, 140, 40], [252, 245, 165]],
+    dtype=np.float32,
+)
 
 
 def make_loader(manifest, args, device, *, train=False):
@@ -69,6 +78,62 @@ def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn, *, diffu
     return error / count, loss_total / count
 
 
+def metric_sums(prediction, target, valid):
+    prediction, target = prediction[valid], target[valid]
+    error = (prediction - target).abs()
+    ratio = torch.maximum(prediction / target, target / prediction)
+    return torch.stack((
+        error.sum(),
+        (error / target).sum(),
+        error.square().sum(),
+        (prediction.log10() - target.log10()).abs().sum(),
+        (ratio < 1.25).sum(),
+        (ratio < 1.25**2).sum(),
+        (ratio < 1.25**3).sum(),
+        valid.sum(),
+    )).to(torch.float64)
+
+
+def sums_to_scores(totals):
+    sums = totals.tolist()
+    count = sums.pop()
+    if not count:
+        raise ValueError("The evaluation split has no valid depth pixels.")
+    scores = {name: total / count for name, total in zip(METRICS, sums)}
+    scores["rmse"] **= 0.5
+    return scores
+
+
+def colorize_map(values, scale, valid=None):
+    normalized = np.clip(values / scale, 0.0, 1.0)
+    channels = [np.interp(normalized, COLOR_STOPS, COLOR_VALUES[:, c]) for c in range(3)]
+    image = np.stack(channels, axis=-1).round().astype(np.uint8)
+    if valid is not None:
+        image[~valid] = 0
+    return image
+
+
+def save_example(folder, frame_id, rgb, target, prediction, valid):
+    folder.mkdir(parents=True, exist_ok=True)
+    target_np = target.squeeze(0).float().cpu().numpy()
+    pred_np = prediction.squeeze(0).float().cpu().numpy()
+    valid_np = valid.squeeze(0).cpu().numpy()
+    rgb_np = (rgb.permute(1, 2, 0).cpu().numpy() * 255).round().clip(0, 255).astype(np.uint8)
+    rgb_size = (pred_np.shape[1], pred_np.shape[0])
+    rgb_panel = np.asarray(Image.fromarray(rgb_np).resize(rgb_size, Image.Resampling.BILINEAR))
+
+    millimeters = np.maximum(1, np.rint(np.clip(pred_np, 0.0, MAX_DEPTH_M) * 1000)).astype(np.uint16)
+    Image.fromarray(millimeters).save(folder / f"{frame_id}_pred_mm.png")
+
+    strip = np.concatenate((
+        rgb_panel,
+        colorize_map(target_np, MAX_DEPTH_M, valid_np),
+        colorize_map(pred_np, MAX_DEPTH_M),
+        colorize_map(np.abs(pred_np - target_np), ERROR_MAX_M, valid_np),
+    ), axis=1)
+    Image.fromarray(strip).save(folder / f"{frame_id}_preview.png")
+
+
 @torch.inference_mode()
 def evaluate(model, loader, device, amp, *, ddim_steps=None, sample_seed=42):
     model.eval()
@@ -79,27 +144,89 @@ def evaluate(model, loader, device, amp, *, ddim_steps=None, sample_seed=42):
     totals = torch.zeros(len(METRICS) + 1, device=device, dtype=torch.float64)
     for batch in loader:
         prediction, target, valid = predict_batch(predict, batch, device, amp)
-        prediction, target = prediction[valid], target[valid]
-        error = (prediction - target).abs()
-        ratio = torch.maximum(prediction / target, target / prediction)
-        totals += torch.stack((
-            error.sum(),
-            (error / target).sum(),
-            error.square().sum(),
-            (prediction.log10() - target.log10()).abs().sum(),
-            (ratio < 1.25).sum(),
-            (ratio < 1.25**2).sum(),
-            (ratio < 1.25**3).sum(),
-            valid.sum(),
-        ))
+        totals += metric_sums(prediction, target, valid)
+    return sums_to_scores(totals)
 
-    sums = totals.tolist()
-    count = sums.pop()
-    if not count:
-        raise ValueError("The evaluation split has no valid depth pixels.")
-    scores = {name: total / count for name, total in zip(METRICS, sums)}
-    scores["rmse"] **= 0.5
-    return scores
+
+@torch.inference_mode()
+def evaluate_test(model, loader, device, amp, output_dir, *, ddim_steps=None, sample_seed=42):
+    model.eval()
+    rows = loader.dataset.rows
+    total_items = len(rows)
+    example_indices = {round(i * (total_items - 1) / 4) for i in range(5)} if total_items > 1 else {0}
+
+    if device.type == "cuda":
+        warmup_batch = min(loader.batch_size, total_items)
+        warmup_rgb = torch.zeros((warmup_batch, *loader.dataset[0]["rgb"].shape), device=device)
+        warmup_predict = model
+        if ddim_steps is not None:
+            warmup_gen = torch.Generator(device=device).manual_seed(0)
+            warmup_predict = partial(model, steps=ddim_steps, generator=warmup_gen)
+        for _ in range(2):
+            with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+                warmup_predict(warmup_rgb)
+        torch.cuda.synchronize(device)
+
+    predict = model
+    if ddim_steps is not None:
+        generator = torch.Generator(device=device).manual_seed(sample_seed)
+        predict = partial(model, steps=ddim_steps, generator=generator)
+
+    suffix = ""
+    if ddim_steps is not None:
+        suffix = f"_ddim{ddim_steps}" if sample_seed == 42 else f"_ddim{ddim_steps}_seed{sample_seed}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    examples_dir = output_dir / f"examples{suffix}"
+
+    totals = torch.zeros(len(METRICS) + 1, device=device, dtype=torch.float64)
+    per_image_rows = []
+    elapsed = 0.0
+    offset = 0
+    for batch in loader:
+        rgb, target, valid = move_batch(batch, device)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        start = time.perf_counter()
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            prediction = predict(rgb)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        elapsed += time.perf_counter() - start
+
+        totals += metric_sums(prediction, target, valid)
+        for index in range(rgb.shape[0]):
+            item_index = offset + index
+            row = rows[item_index]
+            item_totals = metric_sums(prediction[index], target[index], valid[index])
+            valid_pixels = int(item_totals[-1].item())
+            item_scores = sums_to_scores(item_totals) if valid_pixels else dict.fromkeys(METRICS, 0.0)
+            per_image_rows.append([
+                row["id"], row["scene"], valid_pixels, *(item_scores[name] for name in METRICS)
+            ])
+            if item_index in example_indices:
+                save_example(examples_dir, row["id"], rgb[index], target[index], prediction[index], valid[index])
+        offset += rgb.shape[0]
+
+    scores = sums_to_scores(totals)
+    params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    fps = total_items / max(elapsed, 1e-9)
+
+    extra_headers = ["ddim_steps", "sample_seed"] if ddim_steps is not None else []
+    extra_values = [ddim_steps, sample_seed] if ddim_steps is not None else []
+    summary_path = output_dir / f"test_metrics{suffix}.csv"
+    with summary_path.open("w", newline="", encoding="utf-8") as summary_file:
+        writer = csv.writer(summary_file)
+        writer.writerow([*METRICS, "params", "trainable_params", "fps", *extra_headers])
+        writer.writerow([*(scores[name] for name in METRICS), params, trainable_params, fps, *extra_values])
+
+    per_image_path = output_dir / f"test_per_image{suffix}.csv"
+    with per_image_path.open("w", newline="", encoding="utf-8") as per_image_file:
+        writer = csv.writer(per_image_file)
+        writer.writerow(["id", "scene", "valid_pixels", *METRICS])
+        writer.writerows(per_image_rows)
+
+    return scores, params, trainable_params, fps, summary_path
 
 
 def train(model, args, device, amp, model_name, loss_fn):
@@ -155,7 +282,7 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     parser.add_argument("--no-amp", action="store_true", help="Use full precision on CUDA")
-    parser.add_argument("--output", type=Path, help="New directory for the checkpoint and history")
+    parser.add_argument("--output", type=Path, help="Directory for training or evaluation outputs")
     parser.add_argument("--attention-gates", action="store_true", help="Enable attention gates on decoder skips")
     parser.add_argument("--evaluate", type=Path, metavar="CHECKPOINT", help="Evaluate this checkpoint on test.csv")
     parser.set_defaults(ddim_steps=None, sample_seed=42, from_scratch=False)
@@ -190,12 +317,22 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports
             model.load_state_dict(weights)
             model.to(device)
             test_loader = make_loader(args.root / "prepared" / "test.csv", args, device)
-            scores = evaluate(
-                model, test_loader, device, amp, ddim_steps=args.ddim_steps, sample_seed=args.sample_seed
+            eval_dir = args.output or args.evaluate.parent
+            scores, params, trainable_params, fps, summary_path = evaluate_test(
+                model,
+                test_loader,
+                device,
+                amp,
+                eval_dir,
+                ddim_steps=args.ddim_steps,
+                sample_seed=args.sample_seed,
             )
             print(f"Test results on {len(test_loader.dataset)} pairs")
+            print(f"params: {params} (trainable: {trainable_params})")
+            print(f"fps: {fps:.2f}")
             for name, value in scores.items():
                 print(f"{name}: {value:.6f}")
+            print(f"Saved {summary_path}")
         else:
             pretrained = not args.from_scratch
             if supports_random_init:

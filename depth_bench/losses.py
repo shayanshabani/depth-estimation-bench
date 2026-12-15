@@ -22,7 +22,7 @@ def ssim_loss(prediction, target, valid):
     similarity = ((2 * x * y + c1) * (2 * covariance + c2)) / (
         (x.square() + y.square() + c1) * (var_x + var_y + c2)
     )
-    valid_windows = avg_pool2d(valid.float(), window, stride=1) == 1
+    valid_windows = avg_pool2d(valid.float(), window, stride=1) > 1 - 1e-4
     return masked_mean(((1 - similarity) / 2).clamp(0, 1), valid_windows)
 
 

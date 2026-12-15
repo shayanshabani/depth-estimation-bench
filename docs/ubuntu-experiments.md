@@ -2,15 +2,14 @@
 
 ## 1. Set up the machine
 
-Clone the repo from GitHub and open a terminal in `depth-estimation-bench`. Follow the [Ubuntu setup in the README](../README.md#setup-on-ubuntu), then install the extra package for GLPDepth and check that PyTorch sees the GPU.
+Clone the repo from GitHub and open a terminal in `depth-estimation-bench`. Follow the [Ubuntu setup in the README](../README.md#setup-on-ubuntu), then check that PyTorch sees the GPU.
 
 ```bash
-python -m pip install segmentation-models-pytorch==0.5.0
 nvidia-smi
 python -c "import torch; print(torch.cuda.get_device_name(0))"
 ```
 
-The last command should print the RTX 2080. In a new terminal, run `source .venv/bin/activate` again from the repo folder.
+The second command should print the RTX 2080. In a new terminal, run `source .venv/bin/activate` again from the repo folder.
 
 ## 2. Prepare the labeled split and check training
 
@@ -39,7 +38,7 @@ python train_densedepth.py --device cuda --seed 43
 python train_densedepth.py --device cuda --seed 44
 ```
 
-Test the best validation checkpoint from each run. The commands below score the five seed 42 checkpoints. Save the scores printed in the terminal with each run.
+Test the best validation checkpoint from each run. The commands below score the five seed 42 checkpoints and save `test_metrics.csv`, `test_per_image.csv`, and `examples/` inside each run folder (`_ddim10` is added for diffusion).
 
 ```bash
 python train_unet.py --device cuda --evaluate runs/unet-labeled-seed42/best.pt
@@ -59,11 +58,15 @@ Download the [50K ZIP](https://www.kaggle.com/datasets/soumikrakshit/nyu-depth-v
 python scripts/prepare_nyu_50k.py --archive /path/to/nyu_depth_v2.zip
 ```
 
-The script should keep 43,471 training pairs. Repeat the five models and three seeds from step 3 with `--train-set 50k`. The run folders use `50k` in place of `labeled`. The test set is the same. Here is the seed 42 example for DenseDepth:
+The script should keep 43,471 training pairs. Repeat the five models and three seeds from step 3 with `--train-set 50k`. The run folders use `50k` in place of `labeled`, and the test set is the same. Because these 15 runs take the bulk of the GPU time, you can run them all in one loop and leave the terminal open:
 
 ```bash
-python train_densedepth.py --device cuda --train-set 50k
-python train_densedepth.py --device cuda --evaluate runs/densedepth-50k-seed42/best.pt
+for seed in 42 43 44; do
+  for model in unet densedepth fastdepth glpdepth diffusion; do
+    python train_${model}.py --device cuda --train-set 50k --seed ${seed}
+    python train_${model}.py --device cuda --evaluate runs/${model}-50k-seed${seed}/best.pt
+  done
+done
 ```
 
 ## 5. Compare encoder initialization and attention gates
@@ -86,16 +89,24 @@ python train_densedepth.py --device cuda --evaluate runs/densedepth-labeled-seed
 python train_glpdepth.py --device cuda --evaluate runs/glpdepth-labeled-seed42-gated/best.pt
 ```
 
-## 6. Compare 10 and 20 DDIM steps
+## 6. Compare DDIM sampling steps
 
-The standard diffusion evaluation uses 10 steps. Evaluate the same checkpoints again at 20 steps. Keep the batch size and sampling seed fixed so each pair of runs starts from the same noise.
+The standard diffusion evaluations in steps 3 and 4 use 10 DDIM steps and save `test_metrics_ddim10.csv`. Evaluate those same checkpoints at 5, 20, and 50 steps so we can compare both accuracy and FPS across step counts. Keep the batch size and `--sample-seed 42` fixed so each evaluation starts from the same noise.
 
 ```bash
-python train_diffusion.py --device cuda --evaluate runs/diffusion-labeled-seed42/best.pt --ddim-steps 20 --sample-seed 42
+for split in labeled 50k; do
+  for seed in 42 43 44; do
+    for steps in 5 20 50; do
+      python train_diffusion.py --device cuda \
+        --evaluate runs/diffusion-${split}-seed${seed}/best.pt \
+        --ddim-steps ${steps} --sample-seed 42
+    done
+  done
+done
 ```
 
-Repeat for the other seeds and the `50k` checkpoints. If you used batch size 2 for the 10-step evaluation, add `--batch-size 2` here too.
+Each step count writes its own `test_metrics_ddim<steps>.csv`, `test_per_image_ddim<steps>.csv`, and `examples_ddim<steps>/` files without overwriting the 10-step results. If you used batch size 2 for the 10-step evaluation, add `--batch-size 2` here too.
 
 ## 7. Keep the results
 
-Keep `history.csv`, `best.pt`, and the test scores for each run. Use the histories for the training curves and report the mean and standard deviation of the test metrics over the three seeds. Inference timing, parameter counts, and example depth and error maps are still to be collected.
+Each folder under `runs/` now holds `best.pt`, `history.csv`, `test_metrics*.csv` (test errors, parameter counts, and FPS), `test_per_image*.csv` (all 654 per-image test scores for paired significance and effect-size checks), and `examples*/` (raw millimeter predictions alongside RGB, depth, and error previews). Once the runs finish, zip or tar `runs/` so we can plot the training curves and build the report tables and figures.
