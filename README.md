@@ -93,3 +93,21 @@ python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-
 ```
 
 Evaluation picks the variant from the checkpoint. For diffusion, also keep the DDIM step count and sampling seed the same across the two runs.
+
+## Compare encoder initialization
+
+DenseDepth, FastDepth, and GLPDepth use ImageNet encoder weights by default. Add `--from-scratch` to start the encoder with random weights. Both runs train the encoder and decoder. Keep the split, seed, batch size, and attention setting the same for the comparison.
+
+```bash
+model=densedepth   # or fastdepth or glpdepth
+train_set=labeled  # or 50k
+seed=42
+
+python "train_${model}.py" --device cuda --train-set "$train_set" --seed "$seed"
+python "train_${model}.py" --device cuda --train-set "$train_set" --seed "$seed" --from-scratch
+
+python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-seed${seed}/best.pt"
+python "train_${model}.py" --device cuda --evaluate "runs/${model}-${train_set}-seed${seed}-scratch/best.pt"
+```
+
+For a gated comparison, add `--attention-gates` to both training commands and append `-gated` to both run folder names when testing.

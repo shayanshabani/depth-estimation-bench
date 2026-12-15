@@ -6,4 +6,4 @@ from depth_bench.training import run
 
 
 if __name__ == "__main__":
-    run("glpdepth", GLPDepth, loss_fn=silog_loss)
+    run("glpdepth", GLPDepth, loss_fn=silog_loss, supports_random_init=True)

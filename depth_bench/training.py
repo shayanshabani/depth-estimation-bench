@@ -109,8 +109,9 @@ def train(model, args, device, amp, model_name, loss_fn):
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
-    suffix = "-gated" if args.attention_gates else ""
-    output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}{suffix}"
+    init_suffix = "-scratch" if args.from_scratch else ""
+    gate_suffix = "-gated" if args.attention_gates else ""
+    output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}{init_suffix}{gate_suffix}"
     output.mkdir(parents=True, exist_ok=False)
     best_mae = float("inf")
     diffusion = args.ddim_steps is not None
@@ -143,7 +144,7 @@ def train(model, args, device, amp, model_name, loss_fn):
     print(f"Run saved in {output}")
 
 
-def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
+def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports_random_init=False):
     parser = argparse.ArgumentParser(description=f'Train {model_name} or evaluate a saved checkpoint.')
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Same root as the dataset prep scripts")
     parser.add_argument("--train-set", choices=("labeled", "50k"), default="labeled")
@@ -157,12 +158,16 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
     parser.add_argument("--output", type=Path, help="New directory for the checkpoint and history")
     parser.add_argument("--attention-gates", action="store_true", help="Enable attention gates on decoder skips")
     parser.add_argument("--evaluate", type=Path, metavar="CHECKPOINT", help="Evaluate this checkpoint on test.csv")
-    parser.set_defaults(ddim_steps=None, sample_seed=42)
+    parser.set_defaults(ddim_steps=None, sample_seed=42, from_scratch=False)
+    if supports_random_init:
+        parser.add_argument("--from-scratch", action="store_true", help="Train with a randomly initialized encoder")
     if diffusion_steps is not None:
         parser.add_argument("--ddim-steps", type=int, default=10, help="Sampling steps for validation and test")
         parser.add_argument("--sample-seed", type=int, default=42, help="Seed for the initial DDIM noise")
     args = parser.parse_args()
 
+    if args.evaluate and args.from_scratch:
+        parser.error("--from-scratch only applies to training. Pass the saved checkpoint to --evaluate.")
     if diffusion_steps is not None and not 1 <= args.ddim_steps <= diffusion_steps:
         parser.error(f"DDIM needs between 1 and {diffusion_steps} steps.")
     if min(args.epochs, args.batch_size, args.lr) <= 0 or args.workers < 0:
@@ -192,7 +197,10 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None):
             for name, value in scores.items():
                 print(f"{name}: {value:.6f}")
         else:
-            model = build_model(True, attention_gates=args.attention_gates).to(device)
+            pretrained = not args.from_scratch
+            if supports_random_init:
+                print(f"Encoder initialization: {'ImageNet' if pretrained else 'random'}", flush=True)
+            model = build_model(pretrained, attention_gates=args.attention_gates).to(device)
             train(model, args, device, amp, model_name, loss_fn)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{model_name} run failed: {error}\n")

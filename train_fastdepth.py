@@ -5,4 +5,4 @@ from depth_bench.training import run
 
 
 if __name__ == "__main__":
-    run("fastdepth", FastDepth)
+    run("fastdepth", FastDepth, supports_random_init=True)

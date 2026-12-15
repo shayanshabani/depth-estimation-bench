@@ -6,4 +6,4 @@ from depth_bench.training import run
 
 
 if __name__ == "__main__":
-    run("densedepth", DenseDepth, loss_fn=densedepth_loss)
+    run("densedepth", DenseDepth, loss_fn=densedepth_loss, supports_random_init=True)
