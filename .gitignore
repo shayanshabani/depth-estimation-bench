@@ -4,4 +4,25 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
-/runs/
+*.pt
+*.pth
+*.ckpt
+*.zip
+
+# Only share the four follow-up jobs and their summaries.
+/runs/*
+!/runs/followup/
+/runs/followup/**
+!/runs/followup/checked_summary.csv
+!/runs/followup/environment.txt
+!/runs/followup/pilot.txt
+!/runs/followup/densedepth-50k-seed4[234].log
+!/runs/followup/diffusion-labeled-seed42-x0.log
+!/runs/followup/diffusion-labeled-seed42-x0/
+!/runs/followup/diffusion-labeled-seed42-x0/history.csv
+!/runs/followup/densedepth-50k-seed4[234]/
+!/runs/followup/densedepth-50k-seed4[234]/history.csv
+!/runs/followup/densedepth-50k-seed4[234]/test_metrics.csv
+!/runs/followup/densedepth-50k-seed4[234]/test_per_image.csv
+!/runs/followup/densedepth-50k-seed4[234]/examples/
+!/runs/followup/densedepth-50k-seed4[234]/examples/*_preview.png

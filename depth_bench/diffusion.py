@@ -39,7 +39,7 @@ def resize(features, size):
 
 
 class DiffusionDepth(nn.Module):
-    def __init__(self, pretrained=True, *, attention_gates=False):
+    def __init__(self, pretrained=True, *, attention_gates=False, predict_depth=False):
         super().__init__()
         weights = ResNet50_Weights.IMAGENET1K_V2
         backbone = resnet50(weights=weights if pretrained else None)
@@ -64,6 +64,11 @@ class DiffusionDepth(nn.Module):
         self.time_embedding = nn.Sequential(nn.Linear(64, 128), nn.SiLU(), nn.Linear(128, 128))
         betas = torch.linspace(1e-4, 0.02, DIFFUSION_STEPS)
         self.register_buffer("alpha_bar", (1 - betas).cumprod(dim=0))
+
+        # Old checkpoints predict noise and have no target marker.
+        self.predict_depth = predict_depth
+        if predict_depth:
+            self.register_buffer("depth_target", torch.tensor(True))
 
         self.enc1 = DenoiseBlock(1 + 16, 32)
         self.enc2 = DenoiseBlock(32 + 32, 64)
@@ -112,6 +117,11 @@ class DiffusionDepth(nn.Module):
     def estimate_clean(noisy, noise, alpha):
         return ((noisy - (1 - alpha).sqrt() * noise) / alpha.sqrt()).clamp(-1, 1)
 
+    def clean_prediction(self, noisy, prediction, alpha):
+        if self.predict_depth:
+            return prediction.clamp(-1, 1)
+        return self.estimate_clean(noisy, prediction, alpha)
+
     def training_loss(self, rgb, depth, valid):
         depth = depth.float()
         # Fill missing inputs with the image's mean depth. Only valid pixels contribute to the loss.
@@ -123,10 +133,11 @@ class DiffusionDepth(nn.Module):
         noise = torch.randn_like(clean)
         noisy = alpha.sqrt() * clean + (1 - alpha).sqrt() * noise
 
-        predicted_noise = self.denoise(noisy, steps, self.condition(rgb, depth.shape[-2:]))
-        loss = masked_mean((predicted_noise - noise).square(), valid)
+        prediction = self.denoise(noisy, steps, self.condition(rgb, depth.shape[-2:]))
+        target = clean if self.predict_depth else noise
+        loss = masked_mean((prediction - target).square(), valid)
         with torch.no_grad():
-            estimate = self.to_depth(self.estimate_clean(noisy, predicted_noise, alpha))
+            estimate = self.to_depth(self.clean_prediction(noisy, prediction, alpha))
         return estimate, loss
 
     @torch.inference_mode()
@@ -141,8 +152,8 @@ class DiffusionDepth(nn.Module):
         for index, time in enumerate(times):
             timestep = torch.full((rgb.shape[0],), time, device=rgb.device, dtype=torch.long)
             alpha = self.alpha_bar[time]
-            noise = self.denoise(noisy, timestep, condition)
-            clean = self.estimate_clean(noisy, noise, alpha)
+            prediction = self.denoise(noisy, timestep, condition)
+            clean = self.clean_prediction(noisy, prediction, alpha)
             if index + 1 < len(times):
                 next_alpha = self.alpha_bar[times[index + 1]]
                 # Match the noise to the clipped estimate before the deterministic DDIM update.

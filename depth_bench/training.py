@@ -3,6 +3,7 @@
 import argparse
 import csv
 from functools import partial
+import math
 from pathlib import Path
 import random
 import time
@@ -64,7 +65,14 @@ def train_epoch(model, loader, optimizer, scaler, device, amp, loss_fn, *, diffu
         count = valid.sum()
         if not diffusion:
             loss = error_sum / count if loss_fn is None else loss_fn(prediction, target, valid)
+        if not torch.isfinite(torch.stack((loss.detach(), error_sum.detach()))).all():
+            raise ValueError(f"Non-finite loss or depth error at batch {step}.")
         scaler.scale(loss).backward()
+        if not amp:
+            # With AMP, GradScaler already skips overflowing updates.
+            grads = [p.grad for p in model.parameters() if p.grad is not None]
+            torch.nn.utils.get_total_norm(grads, error_if_nonfinite=True)
+            del grads
         scaler.step(optimizer)
         scaler.update()
         totals += torch.stack((error_sum.detach(), count, loss.detach() * count))
@@ -101,6 +109,8 @@ def sums_to_scores(totals):
         raise ValueError("The evaluation split has no valid depth pixels.")
     scores = {name: total / count for name, total in zip(METRICS, sums)}
     scores["rmse"] **= 0.5
+    if not all(math.isfinite(value) for value in scores.values()):
+        raise ValueError("Non-finite evaluation metric. Check the predictions and depth values.")
     return scores
 
 
@@ -237,8 +247,11 @@ def train(model, args, device, amp, model_name, loss_fn):
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
     init_suffix = "-scratch" if args.from_scratch else ""
+    if args.predict_depth:
+        init_suffix = "-x0"
     gate_suffix = "-gated" if args.attention_gates else ""
-    output = args.output or Path("runs") / f"{model_name}-{args.train_set}-seed{args.seed}{init_suffix}{gate_suffix}"
+    run_name = f"{model_name}-{args.train_set}-seed{args.seed}{init_suffix}{gate_suffix}"
+    output = args.output or Path("runs/manual") / run_name
     output.mkdir(parents=True, exist_ok=False)
     best_mae = float("inf")
     diffusion = args.ddim_steps is not None
@@ -250,9 +263,12 @@ def train(model, args, device, amp, model_name, loss_fn):
         loss_column = ["train_loss"] if log_loss else []
         writer.writerow(["epoch", "train_mae", *loss_column, *(f"val_{name}" for name in METRICS)])
         for epoch in range(1, args.epochs + 1):
+            print(f"Starting epoch {epoch}/{args.epochs}", flush=True)
             train_mae, train_loss = train_epoch(
                 model, train_loader, optimizer, scaler, device, amp, loss_fn, diffusion=diffusion
             )
+            if not math.isfinite(train_mae) or not math.isfinite(train_loss):
+                raise ValueError(f"Non-finite training result in epoch {epoch}.")
             scores = evaluate(
                 model, val_loader, device, amp, ddim_steps=args.ddim_steps, sample_seed=args.sample_seed
             )
@@ -285,14 +301,18 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports
     parser.add_argument("--output", type=Path, help="Directory for training or evaluation outputs")
     parser.add_argument("--attention-gates", action="store_true", help="Enable attention gates on decoder skips")
     parser.add_argument("--evaluate", type=Path, metavar="CHECKPOINT", help="Evaluate this checkpoint on test.csv")
-    parser.set_defaults(ddim_steps=None, sample_seed=42, from_scratch=False)
+    parser.set_defaults(ddim_steps=None, sample_seed=42, from_scratch=False, predict_depth=False)
     if supports_random_init:
         parser.add_argument("--from-scratch", action="store_true", help="Train with a randomly initialized encoder")
     if diffusion_steps is not None:
+        parser.add_argument("--predict-depth", action="store_true",
+                            help="Train diffusion to predict normalized clean depth (x0) instead of noise")
         parser.add_argument("--ddim-steps", type=int, default=10, help="Sampling steps for validation and test")
         parser.add_argument("--sample-seed", type=int, default=42, help="Seed for the initial DDIM noise")
     args = parser.parse_args()
 
+    if args.evaluate and args.predict_depth:
+        parser.error("--predict-depth only applies to training. Evaluation reads the checkpoint target.")
     if args.evaluate and args.from_scratch:
         parser.error("--from-scratch only applies to training. Pass the saved checkpoint to --evaluate.")
     if diffusion_steps is not None and not 1 <= args.ddim_steps <= diffusion_steps:
@@ -313,6 +333,8 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports
             gated = any(key.startswith("attention.gates.") for key in weights)
             if args.attention_gates and not gated:
                 parser.error("This checkpoint was trained without attention gates.")
+            if diffusion_steps is not None:
+                build_model = partial(build_model, predict_depth="depth_target" in weights)
             model = build_model(False, attention_gates=gated)
             model.load_state_dict(weights)
             model.to(device)
@@ -334,6 +356,9 @@ def run(model_name, build_model, *, loss_fn=None, diffusion_steps=None, supports
                 print(f"{name}: {value:.6f}")
             print(f"Saved {summary_path}")
         else:
+            if diffusion_steps is not None:
+                print("Diffusion target:", "clean depth" if args.predict_depth else "noise", flush=True)
+                build_model = partial(build_model, predict_depth=args.predict_depth)
             pretrained = not args.from_scratch
             if supports_random_init:
                 print(f"Encoder initialization: {'ImageNet' if pretrained else 'random'}", flush=True)
