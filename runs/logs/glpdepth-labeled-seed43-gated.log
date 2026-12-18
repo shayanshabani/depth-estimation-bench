@@ -1,0 +1,18 @@
+Encoder initialization: ImageNet
+Training glpdepth on cuda with 714 pairs. FP16: True. Attention gates: True
+Epoch 1/15  train MAE 0.7935 m  val MAE 0.8746 m
+Epoch 2/15  train MAE 0.5480 m  val MAE 0.9196 m
+Epoch 3/15  train MAE 0.4576 m  val MAE 0.8260 m
+Epoch 4/15  train MAE 0.4134 m  val MAE 0.6727 m
+Epoch 5/15  train MAE 0.3763 m  val MAE 0.6431 m
+Epoch 6/15  train MAE 0.3478 m  val MAE 0.7200 m
+Epoch 7/15  train MAE 0.3268 m  val MAE 0.6813 m
+Epoch 8/15  train MAE 0.3093 m  val MAE 0.7054 m
+Epoch 9/15  train MAE 0.2963 m  val MAE 0.6421 m
+Epoch 10/15  train MAE 0.2875 m  val MAE 0.6551 m
+Epoch 11/15  train MAE 0.2711 m  val MAE 0.6483 m
+Epoch 12/15  train MAE 0.2698 m  val MAE 0.6660 m
+Epoch 13/15  train MAE 0.2529 m  val MAE 0.6467 m
+Epoch 14/15  train MAE 0.2504 m  val MAE 0.6296 m
+Epoch 15/15  train MAE 0.2410 m  val MAE 0.6564 m
+Run saved in runs/glpdepth-labeled-seed43-gated

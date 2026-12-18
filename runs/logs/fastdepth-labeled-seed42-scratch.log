@@ -1,0 +1,18 @@
+Encoder initialization: random
+Training fastdepth on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 2.1597 m  val MAE 1.9341 m
+Epoch 2/15  train MAE 1.6053 m  val MAE 1.6247 m
+Epoch 3/15  train MAE 1.3017 m  val MAE 1.4474 m
+Epoch 4/15  train MAE 1.1337 m  val MAE 1.3140 m
+Epoch 5/15  train MAE 1.0349 m  val MAE 1.2857 m
+Epoch 6/15  train MAE 0.9713 m  val MAE 1.2296 m
+Epoch 7/15  train MAE 0.9298 m  val MAE 1.2094 m
+Epoch 8/15  train MAE 0.9098 m  val MAE 1.1928 m
+Epoch 9/15  train MAE 0.8809 m  val MAE 1.2193 m
+Epoch 10/15  train MAE 0.8716 m  val MAE 1.1452 m
+Epoch 11/15  train MAE 0.8569 m  val MAE 1.1363 m
+Epoch 12/15  train MAE 0.8544 m  val MAE 1.1634 m
+Epoch 13/15  train MAE 0.8361 m  val MAE 1.1412 m
+Epoch 14/15  train MAE 0.8218 m  val MAE 1.1478 m
+Epoch 15/15  train MAE 0.8132 m  val MAE 1.1304 m
+Run saved in runs/fastdepth-labeled-seed42-scratch

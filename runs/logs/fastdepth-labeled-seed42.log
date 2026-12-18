@@ -1,0 +1,18 @@
+Encoder initialization: ImageNet
+Training fastdepth on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 3.2016 m  val MAE 3.0768 m
+Epoch 2/15  train MAE 2.5919 m  val MAE 2.6508 m
+Epoch 3/15  train MAE 2.1790 m  val MAE 2.3235 m
+Epoch 4/15  train MAE 1.8412 m  val MAE 2.0188 m
+Epoch 5/15  train MAE 1.5472 m  val MAE 1.7440 m
+Epoch 6/15  train MAE 1.3060 m  val MAE 1.4844 m
+Epoch 7/15  train MAE 1.1215 m  val MAE 1.3797 m
+Epoch 8/15  train MAE 0.9958 m  val MAE 1.2884 m
+Epoch 9/15  train MAE 0.9069 m  val MAE 1.1851 m
+Epoch 10/15  train MAE 0.8330 m  val MAE 1.1541 m
+Epoch 11/15  train MAE 0.7844 m  val MAE 1.1045 m
+Epoch 12/15  train MAE 0.7492 m  val MAE 1.0536 m
+Epoch 13/15  train MAE 0.7124 m  val MAE 1.0280 m
+Epoch 14/15  train MAE 0.6761 m  val MAE 1.0476 m
+Epoch 15/15  train MAE 0.6565 m  val MAE 0.9886 m
+Run saved in runs/fastdepth-labeled-seed42

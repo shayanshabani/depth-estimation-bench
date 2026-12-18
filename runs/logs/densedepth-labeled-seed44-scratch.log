@@ -1,0 +1,18 @@
+Encoder initialization: random
+Training densedepth on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 1.1787 m  val MAE 1.1943 m
+Epoch 2/15  train MAE 0.8811 m  val MAE 1.2204 m
+Epoch 3/15  train MAE 0.8657 m  val MAE 1.1381 m
+Epoch 4/15  train MAE 0.8318 m  val MAE 1.2488 m
+Epoch 5/15  train MAE 0.8101 m  val MAE 1.3021 m
+Epoch 6/15  train MAE 0.7974 m  val MAE 1.1323 m
+Epoch 7/15  train MAE 0.7736 m  val MAE 1.0673 m
+Epoch 8/15  train MAE 0.7760 m  val MAE 1.0736 m
+Epoch 9/15  train MAE 0.7388 m  val MAE 1.0664 m
+Epoch 10/15  train MAE 0.7218 m  val MAE 1.0535 m
+Epoch 11/15  train MAE 0.6678 m  val MAE 1.0795 m
+Epoch 12/15  train MAE 0.6801 m  val MAE 1.0128 m
+Epoch 13/15  train MAE 0.6307 m  val MAE 1.0459 m
+Epoch 14/15  train MAE 0.6387 m  val MAE 1.0420 m
+Epoch 15/15  train MAE 0.6143 m  val MAE 1.0555 m
+Run saved in runs/densedepth-labeled-seed44-scratch

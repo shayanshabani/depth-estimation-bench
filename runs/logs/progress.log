@@ -1,0 +1,191 @@
+2026-12-17 13:51:43 start unet-labeled-seed42
+2026-12-17 13:51:43 start densedepth-labeled-seed42
+2026-12-17 13:52:26 exit 0 unet-labeled-seed42
+2026-12-17 13:52:26 start fastdepth-labeled-seed42
+2026-12-17 13:54:55 exit 0 fastdepth-labeled-seed42
+2026-12-17 13:54:55 start glpdepth-labeled-seed42
+2026-12-17 13:57:11 exit 0 densedepth-labeled-seed42
+2026-12-17 13:57:11 start diffusion-labeled-seed42
+2026-12-17 13:59:22 exit 0 diffusion-labeled-seed42
+2026-12-17 13:59:22 start unet-labeled-seed43
+2026-12-17 13:59:45 exit 0 glpdepth-labeled-seed42
+2026-12-17 13:59:45 start densedepth-labeled-seed43
+2026-12-17 14:00:07 exit 0 unet-labeled-seed43
+2026-12-17 14:00:07 start fastdepth-labeled-seed43
+2026-12-17 14:02:36 exit 0 fastdepth-labeled-seed43
+2026-12-17 14:02:36 start glpdepth-labeled-seed43
+2026-12-17 14:05:09 exit 0 densedepth-labeled-seed43
+2026-12-17 14:05:09 start diffusion-labeled-seed43
+2026-12-17 14:07:20 exit 0 diffusion-labeled-seed43
+2026-12-17 14:07:20 start unet-labeled-seed44
+2026-12-17 14:07:24 exit 0 glpdepth-labeled-seed43
+2026-12-17 14:07:24 start densedepth-labeled-seed44
+2026-12-17 14:08:00 exit 0 unet-labeled-seed44
+2026-12-17 14:08:00 start fastdepth-labeled-seed44
+2026-12-17 14:10:11 exit 0 fastdepth-labeled-seed44
+2026-12-17 14:10:11 start glpdepth-labeled-seed44
+2026-12-17 14:12:09 exit 0 densedepth-labeled-seed44
+2026-12-17 14:12:09 start diffusion-labeled-seed44
+2026-12-17 14:14:19 exit 0 diffusion-labeled-seed44
+2026-12-17 14:14:19 start densedepth-labeled-seed42-scratch
+2026-12-17 14:14:21 exit 0 glpdepth-labeled-seed44
+2026-12-17 14:14:21 start fastdepth-labeled-seed42-scratch
+2026-12-17 14:15:55 exit 0 fastdepth-labeled-seed42-scratch
+2026-12-17 14:15:55 start glpdepth-labeled-seed42-scratch
+2026-12-17 14:18:16 exit 0 densedepth-labeled-seed42-scratch
+2026-12-17 14:18:16 start densedepth-labeled-seed42-gated
+2026-12-17 14:19:37 exit 0 glpdepth-labeled-seed42-scratch
+2026-12-17 14:19:37 start glpdepth-labeled-seed42-gated
+2026-12-17 14:22:55 exit 0 densedepth-labeled-seed42-gated
+2026-12-17 14:22:55 start densedepth-labeled-seed43-scratch
+2026-12-17 14:23:33 exit 0 glpdepth-labeled-seed42-gated
+2026-12-17 14:23:33 start fastdepth-labeled-seed43-scratch
+2026-12-17 14:25:08 exit 0 fastdepth-labeled-seed43-scratch
+2026-12-17 14:25:08 start glpdepth-labeled-seed43-scratch
+2026-12-17 14:26:52 exit 0 densedepth-labeled-seed43-scratch
+2026-12-17 14:26:52 start densedepth-labeled-seed43-gated
+2026-12-17 14:28:53 exit 0 glpdepth-labeled-seed43-scratch
+2026-12-17 14:28:53 start glpdepth-labeled-seed43-gated
+2026-12-17 14:31:34 exit 0 densedepth-labeled-seed43-gated
+2026-12-17 14:31:34 start densedepth-labeled-seed44-scratch
+2026-12-17 14:32:52 exit 0 glpdepth-labeled-seed43-gated
+2026-12-17 14:32:52 start fastdepth-labeled-seed44-scratch
+2026-12-17 14:34:31 exit 0 fastdepth-labeled-seed44-scratch
+2026-12-17 14:34:31 start glpdepth-labeled-seed44-scratch
+2026-12-17 14:35:37 exit 0 densedepth-labeled-seed44-scratch
+2026-12-17 14:35:37 start densedepth-labeled-seed44-gated
+2026-12-17 14:38:24 exit 0 glpdepth-labeled-seed44-scratch
+2026-12-17 14:38:24 start glpdepth-labeled-seed44-gated
+2026-12-17 14:40:25 exit 0 densedepth-labeled-seed44-gated
+2026-12-17 14:42:14 exit 0 glpdepth-labeled-seed44-gated
+2026-12-17 14:49:59 evaluated labeled
+densedepth-labeled                 n=3 abs_rel 0.171±0.005  rmse 0.655±0.008  delta1 0.748±0.010  fps 176.503±0.469
+densedepth-labeled-gated           n=3 abs_rel 0.185±0.017  rmse 0.652±0.008  delta1 0.733±0.017  fps 163.071±0.368
+densedepth-labeled-scratch         n=3 abs_rel 0.281±0.026  rmse 0.985±0.022  delta1 0.533±0.020  fps 174.058±0.627
+diffusion-labeled_ddim10           n=3 abs_rel 0.534±0.070  rmse 1.640±0.102  delta1 0.295±0.026  fps 92.412±0.332
+diffusion-labeled_ddim20           n=3 abs_rel 0.523±0.070  rmse 1.619±0.103  delta1 0.300±0.020  fps 50.141±0.025
+diffusion-labeled_ddim5            n=3 abs_rel 0.590±0.151  rmse 1.743±0.272  delta1 0.285±0.039  fps 159.457±0.299
+diffusion-labeled_ddim50           n=3 abs_rel 0.522±0.073  rmse 1.636±0.097  delta1 0.290±0.031  fps 21.130±0.016
+fastdepth-labeled                  n=3 abs_rel 0.276±0.009  rmse 0.909±0.034  delta1 0.557±0.017  fps 149.570±11.241
+fastdepth-labeled-scratch          n=3 abs_rel 0.340±0.011  rmse 1.136±0.041  delta1 0.459±0.014  fps 152.069±5.162
+glpdepth-labeled                   n=3 abs_rel 0.165±0.002  rmse 0.618±0.002  delta1 0.769±0.006  fps 195.975±7.566
+glpdepth-labeled-gated             n=3 abs_rel 0.163±0.008  rmse 0.614±0.016  delta1 0.774±0.014  fps 188.753±6.853
+glpdepth-labeled-scratch           n=3 abs_rel 0.330±0.039  rmse 1.045±0.022  delta1 0.502±0.011  fps 199.548±1.141
+unet-labeled                       n=3 abs_rel 0.339±0.019  rmse 1.089±0.023  delta1 0.477±0.003  fps 1530.539±40.073
+2026-12-17 14:49:59 start densedepth-50k-seed42
+2026-12-17 14:49:59 start unet-50k-seed42
+2026-12-17 15:26:02 exit 0 unet-50k-seed42
+2026-12-17 15:26:02 start fastdepth-50k-seed42
+2026-12-17 17:05:06 evaluated labeled
+densedepth-labeled                 n=3 abs_rel 0.171±0.005  rmse 0.655±0.008  delta1 0.748±0.010  fps 176.503±0.469
+densedepth-labeled-gated           n=3 abs_rel 0.185±0.017  rmse 0.652±0.008  delta1 0.733±0.017  fps 163.071±0.368
+densedepth-labeled-scratch         n=3 abs_rel 0.281±0.026  rmse 0.985±0.022  delta1 0.533±0.020  fps 174.058±0.627
+diffusion-labeled_ddim10           n=3 abs_rel 0.534±0.070  rmse 1.640±0.102  delta1 0.295±0.026  fps 92.412±0.332
+diffusion-labeled_ddim20           n=3 abs_rel 0.523±0.070  rmse 1.619±0.103  delta1 0.300±0.020  fps 50.141±0.025
+diffusion-labeled_ddim5            n=3 abs_rel 0.590±0.151  rmse 1.743±0.272  delta1 0.285±0.039  fps 159.457±0.299
+diffusion-labeled_ddim50           n=3 abs_rel 0.522±0.073  rmse 1.636±0.097  delta1 0.290±0.031  fps 21.130±0.016
+fastdepth-labeled                  n=3 abs_rel 0.276±0.009  rmse 0.909±0.034  delta1 0.557±0.017  fps 149.570±11.241
+fastdepth-labeled-scratch          n=3 abs_rel 0.340±0.011  rmse 1.136±0.041  delta1 0.459±0.014  fps 152.069±5.162
+glpdepth-labeled                   n=3 abs_rel 0.165±0.002  rmse 0.618±0.002  delta1 0.769±0.006  fps 195.975±7.566
+glpdepth-labeled-gated             n=3 abs_rel 0.163±0.008  rmse 0.614±0.016  delta1 0.774±0.014  fps 188.753±6.853
+glpdepth-labeled-scratch           n=3 abs_rel 0.330±0.039  rmse 1.045±0.022  delta1 0.502±0.011  fps 199.548±1.141
+unet-labeled                       n=3 abs_rel 0.339±0.019  rmse 1.089±0.023  delta1 0.477±0.003  fps 1530.539±40.073
+2026-12-17 17:05:06 start glpdepth-50k-seed42
+2026-12-17 17:05:06 start densedepth-50k-seed42
+2026-12-17 17:05:06 start fastdepth-50k-seed42
+2026-12-17 19:28:07 exit 0 fastdepth-50k-seed42
+2026-12-17 19:28:07 start diffusion-50k-seed42
+2026-12-17 21:45:46 exit 0 diffusion-50k-seed42
+2026-12-17 21:45:46 start unet-50k-seed43
+2026-12-17 22:24:32 exit 0 glpdepth-50k-seed42
+2026-12-17 22:24:32 start densedepth-50k-seed43
+2026-12-17 22:27:47 exit 0 unet-50k-seed43
+2026-12-17 22:27:47 start fastdepth-50k-seed43
+2026-12-17 23:22:54 exit 0 densedepth-50k-seed42
+2026-12-17 23:22:54 start glpdepth-50k-seed43
+2026-12-18 00:34:53 exit 0 fastdepth-50k-seed43
+2026-12-18 00:34:53 start diffusion-50k-seed43
+2026-12-18 03:05:25 exit 0 diffusion-50k-seed43
+2026-12-18 03:05:25 start unet-50k-seed44
+2026-12-18 03:55:41 exit 0 unet-50k-seed44
+2026-12-18 03:55:41 start densedepth-50k-seed44
+2026-12-18 04:37:56 exit 0 densedepth-50k-seed43
+2026-12-18 04:37:56 start fastdepth-50k-seed44
+2026-12-18 04:56:56 exit 0 glpdepth-50k-seed43
+2026-12-18 04:56:56 start glpdepth-50k-seed44
+environment: line 1: 3574543 Aborted                 (core dumped) CUDA_VISIBLE_DEVICES=$((1 - SLOT % 2)) python "train_$model.py" --device cuda --epochs $EPOCHS --train-set "$set" --seed "$seed" $flag > "runs/logs/$name.log" 2>&1
+2026-12-18 06:45:49 exit 0 fastdepth-50k-seed44
+2026-12-18 06:45:49 start diffusion-50k-seed44
+2026-12-18 09:12:55 exit 0 diffusion-50k-seed44
+2026-12-18 10:01:23 exit 0 densedepth-50k-seed44
+2026-12-18 10:13:08 exit 0 glpdepth-50k-seed44
+2026-12-18 10:18:14 evaluated 50k
+densedepth-50k                     n=3 abs_rel 0.140±0.006  rmse 0.584±0.017  delta1 0.820±0.013  fps 176.681±0.781
+densedepth-labeled                 n=3 abs_rel 0.171±0.005  rmse 0.655±0.008  delta1 0.748±0.010  fps 176.503±0.469
+densedepth-labeled-gated           n=3 abs_rel 0.185±0.017  rmse 0.652±0.008  delta1 0.733±0.017  fps 163.071±0.368
+densedepth-labeled-scratch         n=3 abs_rel 0.281±0.026  rmse 0.985±0.022  delta1 0.533±0.020  fps 174.058±0.627
+diffusion-50k_ddim10               n=3 abs_rel 0.636±0.037  rmse 1.893±0.081  delta1 0.237±0.040  fps 92.383±0.383
+diffusion-50k_ddim20               n=3 abs_rel 0.609±0.029  rmse 1.840±0.078  delta1 0.245±0.035  fps 50.296±0.093
+diffusion-50k_ddim5                n=3 abs_rel 0.662±0.045  rmse 1.959±0.110  delta1 0.227±0.046  fps 159.567±0.234
+diffusion-50k_ddim50               n=3 abs_rel 0.604±0.032  rmse 1.834±0.078  delta1 0.245±0.029  fps 21.196±0.024
+diffusion-labeled_ddim10           n=3 abs_rel 0.534±0.070  rmse 1.640±0.102  delta1 0.295±0.026  fps 92.412±0.332
+diffusion-labeled_ddim20           n=3 abs_rel 0.523±0.070  rmse 1.619±0.103  delta1 0.300±0.020  fps 50.141±0.025
+diffusion-labeled_ddim5            n=3 abs_rel 0.590±0.151  rmse 1.743±0.272  delta1 0.285±0.039  fps 159.457±0.299
+diffusion-labeled_ddim50           n=3 abs_rel 0.522±0.073  rmse 1.636±0.097  delta1 0.290±0.031  fps 21.130±0.016
+fastdepth-50k                      n=3 abs_rel 0.164±0.002  rmse 0.669±0.001  delta1 0.765±0.002  fps 159.005±0.477
+fastdepth-labeled                  n=3 abs_rel 0.276±0.009  rmse 0.909±0.034  delta1 0.557±0.017  fps 149.570±11.241
+fastdepth-labeled-scratch          n=3 abs_rel 0.340±0.011  rmse 1.136±0.041  delta1 0.459±0.014  fps 152.069±5.162
+glpdepth-50k                       n=2 abs_rel 0.127±0.002  rmse 0.553±0.005  delta1 0.846±0.002  fps 210.388±4.418
+glpdepth-labeled                   n=3 abs_rel 0.165±0.002  rmse 0.618±0.002  delta1 0.769±0.006  fps 195.975±7.566
+glpdepth-labeled-gated             n=3 abs_rel 0.163±0.008  rmse 0.614±0.016  delta1 0.774±0.014  fps 188.753±6.853
+glpdepth-labeled-scratch           n=3 abs_rel 0.330±0.039  rmse 1.045±0.022  delta1 0.502±0.011  fps 199.548±1.141
+unet-50k                           n=3 abs_rel 0.246±0.004  rmse 0.858±0.002  delta1 0.605±0.006  fps 1491.595±45.789
+unet-labeled                       n=3 abs_rel 0.339±0.019  rmse 1.089±0.023  delta1 0.477±0.003  fps 1530.539±40.073
+2026-12-18 13:59:56 evaluated labeled
+densedepth-50k                     n=3 abs_rel 0.140±0.006  rmse 0.584±0.017  delta1 0.820±0.013  fps 176.681±0.781
+densedepth-labeled                 n=3 abs_rel 0.171±0.005  rmse 0.655±0.008  delta1 0.748±0.010  fps 176.503±0.469
+densedepth-labeled-gated           n=3 abs_rel 0.185±0.017  rmse 0.652±0.008  delta1 0.733±0.017  fps 163.071±0.368
+densedepth-labeled-scratch         n=3 abs_rel 0.281±0.026  rmse 0.985±0.022  delta1 0.533±0.020  fps 174.058±0.627
+diffusion-50k_ddim10               n=3 abs_rel 0.636±0.037  rmse 1.893±0.081  delta1 0.237±0.040  fps 92.383±0.383
+diffusion-50k_ddim20               n=3 abs_rel 0.609±0.029  rmse 1.840±0.078  delta1 0.245±0.035  fps 50.296±0.093
+diffusion-50k_ddim5                n=3 abs_rel 0.662±0.045  rmse 1.959±0.110  delta1 0.227±0.046  fps 159.567±0.234
+diffusion-50k_ddim50               n=3 abs_rel 0.604±0.032  rmse 1.834±0.078  delta1 0.245±0.029  fps 21.196±0.024
+diffusion-labeled_ddim10           n=3 abs_rel 0.534±0.070  rmse 1.640±0.102  delta1 0.295±0.026  fps 92.412±0.332
+diffusion-labeled_ddim20           n=3 abs_rel 0.523±0.070  rmse 1.619±0.103  delta1 0.300±0.020  fps 50.141±0.025
+diffusion-labeled_ddim5            n=3 abs_rel 0.590±0.151  rmse 1.743±0.272  delta1 0.285±0.039  fps 159.457±0.299
+diffusion-labeled_ddim50           n=3 abs_rel 0.522±0.073  rmse 1.636±0.097  delta1 0.290±0.031  fps 21.130±0.016
+fastdepth-50k                      n=3 abs_rel 0.164±0.002  rmse 0.669±0.001  delta1 0.765±0.002  fps 159.005±0.477
+fastdepth-labeled                  n=3 abs_rel 0.276±0.009  rmse 0.909±0.034  delta1 0.557±0.017  fps 149.570±11.241
+fastdepth-labeled-scratch          n=3 abs_rel 0.340±0.011  rmse 1.136±0.041  delta1 0.459±0.014  fps 152.069±5.162
+glpdepth-50k                       n=2 abs_rel 0.127±0.002  rmse 0.553±0.005  delta1 0.846±0.002  fps 210.388±4.418
+glpdepth-labeled                   n=3 abs_rel 0.165±0.002  rmse 0.618±0.002  delta1 0.769±0.006  fps 195.975±7.566
+glpdepth-labeled-gated             n=3 abs_rel 0.163±0.008  rmse 0.614±0.016  delta1 0.774±0.014  fps 188.753±6.853
+glpdepth-labeled-scratch           n=3 abs_rel 0.330±0.039  rmse 1.045±0.022  delta1 0.502±0.011  fps 199.548±1.141
+unet-50k                           n=3 abs_rel 0.246±0.004  rmse 0.858±0.002  delta1 0.605±0.006  fps 1491.595±45.789
+unet-labeled                       n=3 abs_rel 0.339±0.019  rmse 1.089±0.023  delta1 0.477±0.003  fps 1530.539±40.073
+2026-12-18 13:59:56 start glpdepth-50k-seed42
+2026-12-18 13:59:56 start fastdepth-50k-seed44
+2026-12-18 15:54:55 exit 0 fastdepth-50k-seed44
+2026-12-18 17:39:45 exit 0 glpdepth-50k-seed42
+2026-12-18 17:40:04 evaluated 50k
+densedepth-50k                     n=3 abs_rel 0.140±0.006  rmse 0.584±0.017  delta1 0.820±0.013  fps 176.681±0.781
+densedepth-labeled                 n=3 abs_rel 0.171±0.005  rmse 0.655±0.008  delta1 0.748±0.010  fps 176.503±0.469
+densedepth-labeled-gated           n=3 abs_rel 0.185±0.017  rmse 0.652±0.008  delta1 0.733±0.017  fps 163.071±0.368
+densedepth-labeled-scratch         n=3 abs_rel 0.281±0.026  rmse 0.985±0.022  delta1 0.533±0.020  fps 174.058±0.627
+diffusion-50k_ddim10               n=3 abs_rel 0.636±0.037  rmse 1.893±0.081  delta1 0.237±0.040  fps 92.383±0.383
+diffusion-50k_ddim20               n=3 abs_rel 0.609±0.029  rmse 1.840±0.078  delta1 0.245±0.035  fps 50.296±0.093
+diffusion-50k_ddim5                n=3 abs_rel 0.662±0.045  rmse 1.959±0.110  delta1 0.227±0.046  fps 159.567±0.234
+diffusion-50k_ddim50               n=3 abs_rel 0.604±0.032  rmse 1.834±0.078  delta1 0.245±0.029  fps 21.196±0.024
+diffusion-labeled_ddim10           n=3 abs_rel 0.534±0.070  rmse 1.640±0.102  delta1 0.295±0.026  fps 92.412±0.332
+diffusion-labeled_ddim20           n=3 abs_rel 0.523±0.070  rmse 1.619±0.103  delta1 0.300±0.020  fps 50.141±0.025
+diffusion-labeled_ddim5            n=3 abs_rel 0.590±0.151  rmse 1.743±0.272  delta1 0.285±0.039  fps 159.457±0.299
+diffusion-labeled_ddim50           n=3 abs_rel 0.522±0.073  rmse 1.636±0.097  delta1 0.290±0.031  fps 21.130±0.016
+fastdepth-50k                      n=3 abs_rel 0.165±0.000  rmse 0.668±0.002  delta1 0.764±0.001  fps 160.056±1.527
+fastdepth-labeled                  n=3 abs_rel 0.276±0.009  rmse 0.909±0.034  delta1 0.557±0.017  fps 149.570±11.241
+fastdepth-labeled-scratch          n=3 abs_rel 0.340±0.011  rmse 1.136±0.041  delta1 0.459±0.014  fps 152.069±5.162
+glpdepth-50k                       n=3 abs_rel 0.127±0.001  rmse 0.554±0.004  delta1 0.846±0.001  fps 212.181±4.405
+glpdepth-labeled                   n=3 abs_rel 0.165±0.002  rmse 0.618±0.002  delta1 0.769±0.006  fps 195.975±7.566
+glpdepth-labeled-gated             n=3 abs_rel 0.163±0.008  rmse 0.614±0.016  delta1 0.774±0.014  fps 188.753±6.853
+glpdepth-labeled-scratch           n=3 abs_rel 0.330±0.039  rmse 1.045±0.022  delta1 0.502±0.011  fps 199.548±1.141
+unet-50k                           n=3 abs_rel 0.246±0.004  rmse 0.858±0.002  delta1 0.605±0.006  fps 1491.595±45.789
+unet-labeled                       n=3 abs_rel 0.339±0.019  rmse 1.089±0.023  delta1 0.477±0.003  fps 1530.539±40.073

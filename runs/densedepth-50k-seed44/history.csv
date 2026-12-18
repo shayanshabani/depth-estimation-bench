@@ -1,0 +1,16 @@
+epoch,train_mae,train_loss,val_mae,val_abs_rel,val_rmse,val_log10,val_delta1,val_delta2,val_delta3
+1,0.3263141315175857,0.061976253046801544,0.6299196357884034,0.1849248919074918,1.0805857307225435,0.08249477323681238,0.6954880401234568,0.9056153549382716,0.9665895061728395
+2,0.19068539509806126,0.039971342651407435,0.6100171394505128,0.1825919048482008,1.067782896907816,0.07888338077215501,0.7201202417695474,0.9090444958847737,0.970951646090535
+3,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+4,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+5,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+6,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+7,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+8,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+9,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+10,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+11,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+12,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+13,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+14,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0
+15,nan,nan,nan,nan,nan,nan,0.0,0.0,0.0

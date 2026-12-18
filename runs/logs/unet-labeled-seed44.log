@@ -1,0 +1,17 @@
+Training unet on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 1.3809 m  val MAE 1.3797 m
+Epoch 2/15  train MAE 1.0746 m  val MAE 1.2304 m
+Epoch 3/15  train MAE 0.9793 m  val MAE 1.1721 m
+Epoch 4/15  train MAE 0.9246 m  val MAE 1.1546 m
+Epoch 5/15  train MAE 0.8913 m  val MAE 1.1341 m
+Epoch 6/15  train MAE 0.8743 m  val MAE 1.1191 m
+Epoch 7/15  train MAE 0.8570 m  val MAE 1.1555 m
+Epoch 8/15  train MAE 0.8473 m  val MAE 1.1005 m
+Epoch 9/15  train MAE 0.8344 m  val MAE 1.0813 m
+Epoch 10/15  train MAE 0.8240 m  val MAE 1.1106 m
+Epoch 11/15  train MAE 0.8135 m  val MAE 1.0918 m
+Epoch 12/15  train MAE 0.8037 m  val MAE 1.0780 m
+Epoch 13/15  train MAE 0.8096 m  val MAE 1.0638 m
+Epoch 14/15  train MAE 0.7911 m  val MAE 1.0576 m
+Epoch 15/15  train MAE 0.7819 m  val MAE 1.0839 m
+Run saved in runs/unet-labeled-seed44

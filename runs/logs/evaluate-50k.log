@@ -1,0 +1,22 @@
+Test results on 654 pairs
+params: 1859753 (trainable: 1859753)
+fps: 161.77
+mae: 0.421019
+abs_rel: 0.165216
+rmse: 0.666422
+log10: 0.069112
+delta1: 0.765405
+delta2: 0.939670
+delta3: 0.983837
+Saved runs/fastdepth-50k-seed44/test_metrics.csv
+Test results on 654 pairs
+params: 24574215 (trainable: 24574215)
+fps: 215.77
+mae: 0.336944
+abs_rel: 0.127237
+rmse: 0.556906
+log10: 0.054188
+delta1: 0.845735
+delta2: 0.970006
+delta3: 0.993270
+Saved runs/glpdepth-50k-seed42/test_metrics.csv

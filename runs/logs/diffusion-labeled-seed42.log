@@ -1,0 +1,17 @@
+Training diffusion on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 2.7183 m  val MAE 2.2169 m
+Epoch 2/15  train MAE 2.0391 m  val MAE 2.4776 m
+Epoch 3/15  train MAE 1.9962 m  val MAE 2.5835 m
+Epoch 4/15  train MAE 1.8934 m  val MAE 2.2702 m
+Epoch 5/15  train MAE 1.8244 m  val MAE 1.7288 m
+Epoch 6/15  train MAE 1.6408 m  val MAE 2.3432 m
+Epoch 7/15  train MAE 1.6820 m  val MAE 1.4569 m
+Epoch 8/15  train MAE 1.5103 m  val MAE 1.5774 m
+Epoch 9/15  train MAE 1.5342 m  val MAE 2.5266 m
+Epoch 10/15  train MAE 1.5082 m  val MAE 2.3192 m
+Epoch 11/15  train MAE 1.4440 m  val MAE 1.7953 m
+Epoch 12/15  train MAE 1.4285 m  val MAE 1.4566 m
+Epoch 13/15  train MAE 1.4959 m  val MAE 1.6481 m
+Epoch 14/15  train MAE 1.4219 m  val MAE 2.4823 m
+Epoch 15/15  train MAE 1.2991 m  val MAE 1.9880 m
+Run saved in runs/diffusion-labeled-seed42

@@ -1,0 +1,18 @@
+Encoder initialization: random
+Training glpdepth on cuda with 714 pairs. FP16: True. Attention gates: False
+Epoch 1/15  train MAE 0.9593 m  val MAE 1.2569 m
+Epoch 2/15  train MAE 0.9020 m  val MAE 1.2183 m
+Epoch 3/15  train MAE 0.8872 m  val MAE 1.2443 m
+Epoch 4/15  train MAE 0.8804 m  val MAE 1.2183 m
+Epoch 5/15  train MAE 0.8605 m  val MAE 1.1670 m
+Epoch 6/15  train MAE 0.8371 m  val MAE 1.1292 m
+Epoch 7/15  train MAE 0.8234 m  val MAE 1.1110 m
+Epoch 8/15  train MAE 0.8042 m  val MAE 1.0891 m
+Epoch 9/15  train MAE 0.7819 m  val MAE 1.1221 m
+Epoch 10/15  train MAE 0.7571 m  val MAE 1.0958 m
+Epoch 11/15  train MAE 0.7373 m  val MAE 1.1187 m
+Epoch 12/15  train MAE 0.7240 m  val MAE 1.0783 m
+Epoch 13/15  train MAE 0.7174 m  val MAE 1.1163 m
+Epoch 14/15  train MAE 0.7044 m  val MAE 1.1035 m
+Epoch 15/15  train MAE 0.6904 m  val MAE 1.0671 m
+Run saved in runs/glpdepth-labeled-seed44-scratch
