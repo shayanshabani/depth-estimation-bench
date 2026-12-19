@@ -1,0 +1,53 @@
+Fri Dec 18 23:52:56 2026 GPU 1 train_densedepth.py --device cuda --train-set 50k --seed 44 --epochs 15 --no-amp --output runs/followup/densedepth-50k-seed44
+Encoder initialization: ImageNet
+Training densedepth on cuda with 43471 pairs. FP16: False. Attention gates: False
+Starting epoch 1/15
+  250/10868 batches
+  500/10868 batches
+  750/10868 batches
+  1000/10868 batches
+  1250/10868 batches
+  1500/10868 batches
+  1750/10868 batches
+  2000/10868 batches
+  2250/10868 batches
+  2500/10868 batches
+  2750/10868 batches
+  3000/10868 batches
+  3250/10868 batches
+  3500/10868 batches
+  3750/10868 batches
+  4000/10868 batches
+  4250/10868 batches
+  4500/10868 batches
+  4750/10868 batches
+  5000/10868 batches
+  5250/10868 batches
+  5500/10868 batches
+  5750/10868 batches
+  6000/10868 batches
+  6250/10868 batches
+  6500/10868 batches
+  6750/10868 batches
+  7000/10868 batches
+  7250/10868 batches
+  7500/10868 batches
+  7750/10868 batches
+  8000/10868 batches
+  8250/10868 batches
+Traceback (most recent call last):
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/train_densedepth.py", line 9, in <module>
+    run("densedepth", DenseDepth, loss_fn=densedepth_loss, supports_random_init=True)
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/depth_bench/training.py", line 366, in run
+    train(model, args, device, amp, model_name, loss_fn)
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/depth_bench/training.py", line 267, in train
+    train_mae, train_loss = train_epoch(
+                            ^^^^^^^^^^^^
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/depth_bench/training.py", line 74, in train_epoch
+    torch.nn.utils.get_total_norm(grads, error_if_nonfinite=True)
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/.venv/lib/python3.12/site-packages/torch/nn/utils/clip_grad.py", line 36, in _no_grad_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ariman/Ariman/Git/depth-estimation-bench/.venv/lib/python3.12/site-packages/torch/nn/utils/clip_grad.py", line 104, in _get_total_norm
+    raise RuntimeError(
+RuntimeError: The total norm of order 2.0 for gradients from `parameters` is non-finite, so it cannot be clipped. To disable this error and scale the gradients by the non-finite norm anyway, set `error_if_nonfinite=False`
