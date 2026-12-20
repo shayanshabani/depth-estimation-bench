@@ -1,0 +1,35 @@
+Diffusion target: clean depth
+Downloading: "https://download.pytorch.org/models/resnet50-11ad3fa6.pth" to /root/.cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth
+  0%|          | 0.00/97.8M [00:00<?, ?B/s] 10%|█         | 10.1M/97.8M [00:00<00:00, 106MB/s] 33%|███▎      | 32.0M/97.8M [00:00<00:00, 179MB/s] 54%|█████▍    | 53.1M/97.8M [00:00<00:00, 198MB/s] 76%|███████▌  | 74.0M/97.8M [00:00<00:00, 206MB/s] 98%|█████████▊| 95.5M/97.8M [00:00<00:00, 213MB/s]100%|██████████| 97.8M/97.8M [00:00<00:00, 201MB/s]
+Training diffusion on cuda with 714 pairs. FP16: True. Attention gates: False
+Starting epoch 1/15
+Epoch 1/15  train MAE 0.9186 m  val MAE 0.9794 m
+Starting epoch 2/15
+Epoch 2/15  train MAE 0.6184 m  val MAE 0.9679 m
+Starting epoch 3/15
+Epoch 3/15  train MAE 0.5608 m  val MAE 0.8918 m
+Starting epoch 4/15
+Epoch 4/15  train MAE 0.5258 m  val MAE 0.8939 m
+Starting epoch 5/15
+Epoch 5/15  train MAE 0.4887 m  val MAE 0.9455 m
+Starting epoch 6/15
+Epoch 6/15  train MAE 0.4739 m  val MAE 0.9296 m
+Starting epoch 7/15
+Epoch 7/15  train MAE 0.4623 m  val MAE 1.0162 m
+Starting epoch 8/15
+Epoch 8/15  train MAE 0.4233 m  val MAE 0.9176 m
+Starting epoch 9/15
+Epoch 9/15  train MAE 0.4145 m  val MAE 1.0395 m
+Starting epoch 10/15
+Epoch 10/15  train MAE 0.4093 m  val MAE 1.0261 m
+Starting epoch 11/15
+Epoch 11/15  train MAE 0.4160 m  val MAE 0.9428 m
+Starting epoch 12/15
+Epoch 12/15  train MAE 0.3787 m  val MAE 0.8840 m
+Starting epoch 13/15
+Epoch 13/15  train MAE 0.3673 m  val MAE 0.8303 m
+Starting epoch 14/15
+Epoch 14/15  train MAE 0.3636 m  val MAE 0.9074 m
+Starting epoch 15/15
+Epoch 15/15  train MAE 0.3663 m  val MAE 0.9195 m
+Run saved in /kaggle/working/diffusion-labeled-seed44-x0
