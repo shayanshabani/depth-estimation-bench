@@ -1,0 +1,12 @@
+Sun Dec 20 00:01:32 2026
+Python 3.12.3, torch 2.8.0+cu126, torchvision 0.23.0+cu126, CUDA 12.6
+GPU 0: Tesla T4
+GPU 1: Tesla T4
+index, name, memory.total [MiB], driver_version
+0, Tesla T4, 15360 MiB, 580.178.04
+1, Tesla T4, 15360 MiB, 580.178.04
+Commit b8b05d3a0f528e8acbbbbf1e83e6d4910c7bf2ba
+prepared/train: 714
+prepared/val: 81
+prepared/test: 654
+prepared_50k/train: 43471

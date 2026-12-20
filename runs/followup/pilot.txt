@@ -1,0 +1,2 @@
+Noise: val MAE 1.45664 m at epoch 12
+Clean depth: val MAE 0.85981 m at epoch 11
