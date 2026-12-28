@@ -33,3 +33,47 @@ Epoch 14/15  train MAE 0.3636 m  val MAE 0.9074 m
 Starting epoch 15/15
 Epoch 15/15  train MAE 0.3663 m  val MAE 0.9195 m
 Run saved in /kaggle/working/diffusion-labeled-seed44-x0
+Test results on 654 pairs
+params: 24197329 (trainable: 689297)
+fps: 160.90
+mae: 0.605945
+abs_rel: 0.240496
+rmse: 0.844860
+log10: 0.102812
+delta1: 0.569697
+delta2: 0.863923
+delta3: 0.964243
+Saved runs/followup/diffusion-labeled-seed44-x0/test_metrics_ddim5.csv
+Test results on 654 pairs
+params: 24197329 (trainable: 689297)
+fps: 90.13
+mae: 0.610957
+abs_rel: 0.242076
+rmse: 0.853164
+log10: 0.103693
+delta1: 0.566295
+delta2: 0.861072
+delta3: 0.962795
+Saved runs/followup/diffusion-labeled-seed44-x0/test_metrics_ddim10.csv
+Test results on 654 pairs
+params: 24197329 (trainable: 689297)
+fps: 45.77
+mae: 0.620787
+abs_rel: 0.245627
+rmse: 0.865549
+log10: 0.105427
+delta1: 0.558265
+delta2: 0.855704
+delta3: 0.960414
+Saved runs/followup/diffusion-labeled-seed44-x0/test_metrics_ddim20.csv
+Test results on 654 pairs
+params: 24197329 (trainable: 689297)
+fps: 17.68
+mae: 0.626262
+abs_rel: 0.246847
+rmse: 0.875145
+log10: 0.106284
+delta1: 0.554368
+delta2: 0.852980
+delta3: 0.959248
+Saved runs/followup/diffusion-labeled-seed44-x0/test_metrics_ddim50.csv
