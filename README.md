@@ -2,7 +2,7 @@
 
 This is our Neural Networks course project on monocular depth estimation. Given a single RGB image, each model predicts a depth map in meters. We use NYU Depth V2 to compare a small U-Net baseline with CNN, transformer, and diffusion models.
 
-[**Second round on the two RTX 2080s**](docs/followup/README.md) · [Experiment log](docs/experiment-log/README.md)
+[**Second round on the two RTX 2080s**](docs/followup/README.md) · [Experiment log](docs/experiment-log/README.md) · [Clean-depth diffusion on Colab](colab/README.md)
 
 We found invalid training values in two DenseDepth runs on the larger set. The log explains why we are repeating them and what we are testing with diffusion.
 

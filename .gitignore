@@ -26,3 +26,4 @@ __pycache__/
 !/runs/followup/densedepth-50k-seed4[234]/test_per_image.csv
 !/runs/followup/densedepth-50k-seed4[234]/examples/
 !/runs/followup/densedepth-50k-seed4[234]/examples/*_preview.png
+claude/
