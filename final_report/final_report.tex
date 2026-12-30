@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm,top=1.7cm,bottom=1.85cm,footskip=.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,graphicx,booktabs,array,xcolor,caption,titlesec,multicol}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Monocular Depth Estimation on the NYU Depth V2 Dataset},pdfauthor={Mohammadshayan Shabani and Mohammadarman Yazdani}}
+\definecolor{ocean}{HTML}{106271}
+\definecolor{rust}{HTML}{B44A22}
+\titleformat{\section}{\Large\bfseries\color{ocean}}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\captionsetup{font=small,labelfont={bf,color=ocean},labelsep=period,skip=4pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\newcommand{\examples}[1]{\par\vspace{4pt}\begingroup\centering\scriptsize\setlength{\tabcolsep}{0pt}%
+\begin{tabular}{*{7}{>{\centering\arraybackslash}p{.1425\linewidth}}}
+RGB / depth & Small U-Net & DenseDepth & FastDepth & GLPDepth & Noise & Clean\\
+\end{tabular}\par\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/#1.png}\par\vspace{3pt}
+Depth 0\,m\enspace\raisebox{-1pt}{\includegraphics[width=.3\linewidth,height=7pt]{figures/colorbar.png}}\enspace 6\,m\qquad
+Error 0\,m\enspace\raisebox{-1pt}{\includegraphics[width=.3\linewidth,height=7pt]{figures/colorbar.png}}\enspace 2\,m\par\endgroup\nopagebreak}
+\newcommand{\pairplot}[2]{\par\noindent\resizebox{.46\linewidth}{!}{\input{figures/#1}}\hfill\resizebox{.46\linewidth}{!}{\input{figures/#2}}\par\nopagebreak}
+\newcommand{\panel}[2][1]{\par\noindent\makebox[\linewidth]{\includegraphics[width=#1\linewidth]{../runs/colab/#2.png}}\par\nopagebreak}
+\newenvironment{grid}[1]{\par\vspace{5pt}\begingroup\centering\small\begin{tabular}{#1}\toprule}{\end{tabular}\par\endgroup\nopagebreak}
+\newenvironment{keep}{\par\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{4pt}}{\end{minipage}\par\vspace{3pt}}
+% captionof resets the paragraph spacing, so set it again.
+\newcommand{\aftercaption}{\par\setlength{\parskip}{4pt}\vspace{3pt}}
+\newcommand{\tc}[1]{\captionof{table}{#1}\aftercaption}
+\newcommand{\fc}[1]{\captionof{figure}{#1}\aftercaption}
+\makeatletter\let\rows\@@input\makeatother
+\begin{document}
+\begin{center}
+{\large\bfseries EEE 543 Neural Networks -- Final Project Report}\\[5pt]
+{\LARGE\bfseries Monocular Depth Estimation on the\\[3pt] NYU Depth V2 Dataset}\\[7pt]
+Group 20 \quad Mohammadshayan Shabani (22601496) \quad Mohammadarman Yazdani (22601718)
+\end{center}
+\section*{Abstract}
+We compared convolutional networks, a transformer and a conditional diffusion model for predicting depth from a single indoor image. We trained separate models on 714 labeled images and on 43,471 frames from the training scenes of NYU Depth V2. We used the same 654 test images and three training seeds for each setting. Among the standard models, GLPDepth had the lowest absolute relative error (AbsRel) on both sets and reached 0.1271 on the larger one. DenseDepth followed closely with 0.1364. On the labeled set, pretraining helped all three encoders we tested. Adding attention gates increased the error of DenseDepth and helped GLPDepth in only one of three runs. Our first diffusion model predicted noise and performed worse than the small U-Net baseline, so we trained a second version to predict clean depth directly. At ten sampling steps, the mean AbsRel on the larger set fell from 0.6358 to 0.1874, although the training hardware also changed. Of the six most common room types, bathrooms had the highest AbsRel for every model. With the same clean-depth checkpoints, two steps gave a lower error than five and processed 1.73 times as many images per second. We would choose GLPDepth for accuracy and FastDepth when inference time is more important.
+
+\section{Introduction}
+In a picture of a room, we can often tell that a chair is closer to us than the wall behind it. Estimating how many meters away the chair is takes more information. For example, a small chair close to the camera and a larger chair farther away can occupy the same part of the image. A network has to learn how object size, occlusion and perspective relate to depth. For a robot moving around the room, an error in the distance to the chair can matter even if the order of the objects is correct.
+
+Eigen et al.~\cite{eigen} combined a coarse estimate of the scene with local detail. Later networks started from encoders pretrained on ImageNet~\cite{imagenet}. DenseDepth~\cite{dense} showed that a simple decoder is enough when the pretrained encoder is strong, and FastDepth~\cite{fast} made both parts small enough for an embedded device. GLPDepth~\cite{glp} replaced the convolutions in the encoder with a transformer. More recently, DepthGen~\cite{depthgen} and DDP~\cite{ddp} treated depth estimation as denoising a map conditioned on the image. These papers differ in resolution, training length and data, so their scores alone do not show which design works better under a limited budget. This is the question we studied.
+
+A small U-Net trained from scratch served as the baseline. DenseDepth shows how far a pretrained CNN gets with limited data, and FastDepth tests a lighter decoder. The transformer in GLPDepth can relate distant parts of a room, such as the floor and the far wall. With diffusion we tested whether refining a noisy map in several steps could preserve fine details.
+
+Figure~\ref{fig:paths} summarizes the three approaches. We expected GLPDepth to give the lowest error and FastDepth to run faster than the larger models. We also expected diffusion to take longer but possibly preserve object boundaries better. To check this, we measured depth errors, model size and inference speed, and compared predictions for the same rooms.
+
+A second question was how much these models depend on the training data. We compared two training sets, repeated the labeled experiments with random encoder weights and added attention gates to two decoders to see if we could suppress texture while keeping object edges. After seeing the errors of our first diffusion model, we also changed what the network learned to predict and studied how many sampling steps it needed.
+
+
+\begin{keep}
+\begingroup
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\newcommand{\boxstep}[1]{\colorbox{ocean!9}{\strut #1}}
+\begin{tabular}{lclcl}
+\textbf{Input} && \textbf{RGB features} && \textbf{Depth prediction}\\[3pt]
+RGB image & $\longrightarrow$ & \boxstep{Convolutional encoder} & $\longrightarrow$ & Upsampling with skips\\[3pt]
+RGB image & $\longrightarrow$ & \boxstep{MiT-B2 transformer} & $\longrightarrow$ & Local and global fusion\\[3pt]
+RGB image & $\longrightarrow$ & \boxstep{Frozen ResNet-50} & $\longrightarrow$ & Denoising U-Net with $x_t,t$\\
+\end{tabular}\par
+\endgroup
+\fc{How the three families use the same RGB input. The CNNs and GLPDepth give a depth map in one pass. In diffusion we reuse the image features while the U-Net updates a noisy map $x_t$ at each step $t$. All three paths give a $160\times120$ map in meters.\label{fig:paths}}
+\end{keep}
+
+\section{Methods}
+\subsection{Data and preprocessing}
+NYU Depth V2~\cite{nyu} contains Kinect recordings of 464 indoor scenes. The RGB and depth streams were not synchronized, so we used the labeled set, where the authors matched each image to a depth map and filled in missing values. Of the 1,449 pairs, the official split assigns 795 to training and 654 to testing. We took whole scenes out of the 795 images for validation. Otherwise two views of the same room could end up on opposite sides of the split.
+
+\begin{keep}
+\begin{grid}{lrrr}
+Training source & Training & Validation & Test\\\midrule
+Labeled images & 714 & 81 & 654\\
+Video frames (50K) & 43,471 & 81 & 654\\
+\bottomrule\end{grid}
+\tc{Number of RGB and depth pairs in each experiment. Both rows use the same labeled validation and test images. The name 50K refers to the source archive. Only frames that matched a labeled training scene were kept.\label{tab:data}}
+\end{keep}
+
+For the second training set we used the frame archive distributed on Kaggle~\cite{archive}. We excluded validation, test and unmatched scenes, leaving 227 training scenes. The archive stores depth as 8-bit values, which we multiplied by $10/255$ to get meters. The larger set replaced the 714 images in Table~\ref{tab:data}. It contains many nearby views of the same rooms.
+
+We resized RGB images from $640\times480$ to $320\times240$ with bilinear interpolation. We used nearest neighbors for the $160\times120$ depth maps to avoid averaging foreground and background depths at a boundary. We kept pixels with $0<d\leq10$\,m. During training we flipped each pair horizontally with probability 0.5 and varied brightness, contrast and color saturation independently by factors between 0.8 and 1.2.
+
+\subsection{Models that predict depth in one pass}
+\textbf{Small U-Net.} We trained a small U-Net~\cite{unet} from scratch to see how far we could get without a pretrained encoder. The encoder uses 16, 32 and 64 channels, followed by a 128-channel block. At each decoder stage we upsample the features and concatenate them with the matching encoder output. We minimize the mean absolute depth error.
+
+\textbf{DenseDepth.} The encoder is DenseNet-169~\cite{densenet}. We reduced its 1,664 output channels to 256. Four upsampling blocks with skip connections then reduce the width to 128, 64, 32 and 16 channels. Following the loss design of DenseDepth~\cite{dense}, we divide depth by 10 and use
+\[
+ L=0.1\,L_1+L_{\nabla x}+L_{\nabla y}+(1-\mathrm{SSIM})/2 .
+\]
+The two gradient terms measure absolute differences between predicted and true depth changes at neighboring pixels. We compute structural similarity (SSIM)~\cite{ssim} on valid $11\times11$ windows.
+
+\textbf{FastDepth.} Our variant of FastDepth~\cite{fast} uses MobileNetV2~\cite{mobilenet} as the encoder. Each upsampling block uses a depthwise $5\times5$ convolution and a $1\times1$ convolution to mix channels. Adding the skip features keeps the decoder narrow. The loss is the same absolute error as for U-Net.
+
+\textbf{GLPDepth.} The encoder is the MiT-B2 transformer from SegFormer~\cite{segformer}. We projected its features to 64 channels. At each of three scales, two learned spatial weights combine local features and the upsampled decoder features~\cite{glp}. With $r=\ln\hat d-\ln d$, the scale-invariant log loss~\cite{eigen} is $\sqrt{\overline{r^2}-0.5\bar r^2+10^{-6}}-10^{-3}$. The bars denote means over valid pixels. The correction keeps the gradient finite near zero error.
+
+\subsection{Attention gates}
+In DenseDepth, a skip connection passes all encoder features at a given scale to the decoder. Some of these features may respond to texture, for example the pattern on a carpet, even though the depth changes very little. We wanted to see if a gate could reduce this effect. We also added gates to GLPDepth before its local and global features are combined.
+
+Let $s$ be the skip features and $g$ the coarser decoder features. Following Attention U-Net~\cite{gate}, we computed a spatial mask and applied it to all channels of $s$,
+\[
+ a=\sigma\!\left(W_a\,\mathrm{ReLU}(W_s\,\mathrm{pool}(s)+W_g g)+b_a\right),
+ \qquad s'=s\odot\mathrm{upsample}(a).
+\]
+The $W$'s are $1\times1$ convolutions. We average-pool $s$ to the size of $g$ to save memory, then resize the single-channel sigmoid mask by bilinear interpolation. We used four gates in DenseDepth and three in GLPDepth. The ungated versions pass $s$ through unchanged.
+
+\subsection{Conditional diffusion}
+To reduce training memory, we used a frozen ImageNet-pretrained ResNet-50~\cite{resnet} to extract features from the RGB image $I$. A small U-Net receives these features at three resolutions together with a noisy depth map and an embedding of the time step. The denoiser uses 32, 64 and 96 channels. We compute the RGB features once per batch and reuse them at every sampling step.
+
+We mapped depths in meters to $x_0=2d/10-1$. We filled missing input depths with the mean valid depth of that image and left them out of the loss. Following Ho et al.~\cite{ddpm}, we sampled an integer $t$ uniformly from 0 to 999 and added Gaussian noise,
+\[
+ x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\quad
+ \epsilon\sim\mathcal N(0,\mathbf I),\qquad
+ \bar\alpha_t=\prod_{j=0}^{t}(1-\beta_j).
+\]
+We increased $\beta_j$ linearly from $10^{-4}$ to $0.02$. In the first experiment we trained the network to predict $\epsilon$ by minimizing the mean squared error on valid pixels. We recovered the clean map using
+\begin{equation}\label{eq:recover}
+ \hat x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\,\hat\epsilon_\theta(x_t,t,I)}
+ {\sqrt{\bar\alpha_t}} .
+\end{equation}
+At large $t$, the denominator is small. Even a small error in $\hat\epsilon$ can then give a large depth error. This led us to train a second version with $x_0$ itself as the target for the squared error. We kept the same denoiser and noise schedule. We clipped both clean estimates to $[-1,1]$.
+
+\subsection{DDIM sampling}
+At test time we start from random noise. For each pair of successive indices $t>s$, our deterministic DDIM sampler~\cite{ddim} recomputes the noise from the clipped estimate and updates the map,
+\[
+ \tilde\epsilon=\frac{x_t-\sqrt{\bar\alpha_t}\hat x_0}{\sqrt{1-\bar\alpha_t}},
+ \qquad x_s=\sqrt{\bar\alpha_s}\hat x_0+\sqrt{1-\bar\alpha_s}\,\tilde\epsilon .
+\]
+We use evenly spaced indices from 999 down to 0, rounded to integers. With one step we return the first estimate at 999. With two steps we make one more prediction at 0. We convert the last clean estimate back to meters and limit the output to $[0.001,10]$.
+
+\subsection{Training and model selection}
+The code uses PyTorch. The CNN encoders come from torchvision and MiT-B2 from segmentation\_models\_pytorch. We wrote the decoders, gates, losses and diffusion code ourselves. Input size and batch size were chosen so that one training job fits in 8\,GB of GPU memory, and the common budget of 15 epochs let us repeat every setting with seeds 42, 43 and 44.
+
+All models used Adam~\cite{adam} with batches of four and a learning rate of $10^{-4}$, the rate used for DenseDepth~\cite{dense}. We did not tune it for each model, so some may be further from their best setting than others. After each epoch we evaluated the model on the 81 validation images and kept the weights with the lowest mean absolute error (MAE). Diffusion used ten DDIM steps for this validation.
+
+DenseDepth, FastDepth and GLPDepth started with ImageNet weights and we fine-tuned their encoders. On the labeled set we also trained each of them with a randomly initialized encoder. We tested gates separately with pretrained encoders. This way we could compare each change with the same standard model. For diffusion, only the denoiser and the feature projections were trained.
+
+We first ran the experiments on two local RTX 2080 series cards, one job per GPU. Two DenseDepth runs on 50K had invalid losses, and tests showed that one card sometimes computed wrong results. We trained all three runs in that group again in full precision, two of them on a Tesla T4. The other groups used mixed precision. Clean-depth diffusion was trained later, on a T4 for the labeled set and on an L4 for 50K. Appendix~\ref{app:checks} describes the GPU checks and which results we repeated.
+
+\subsection{Accuracy and speed}
+For a valid pixel $i$, let $d_i$ be its true depth, $\hat d_i$ its prediction and $e_i=|\hat d_i-d_i|$. We accumulated the following quantities over all $N$ valid test pixels for each seed~\cite{eigen},
+\[\begin{gathered}
+ \mathrm{MAE}=\frac1N\sum_i e_i,\qquad
+ \mathrm{AbsRel}=\frac1N\sum_i\frac{e_i}{d_i},\qquad
+ \mathrm{RMSE}=\sqrt{\frac1N\sum_i e_i^2},\\
+ E_{\log}=\frac1N\sum_i|\log_{10}\hat d_i-\log_{10}d_i|,\qquad
+ \delta_k=\frac1N\sum_i\mathbf{1}\!\left[\max\left(\frac{\hat d_i}{d_i},\frac{d_i}{\hat d_i}\right)<1.25^k\right],\quad k=1,2,3 .
+\end{gathered}\]
+MAE and RMSE are in meters. AbsRel gives a larger penalty for the same absolute error on a nearby object. Higher $\delta_k$ means that a larger fraction of the predictions falls within the given ratio. We report means and sample standard deviations across the three training seeds.
+
+We timed forward passes on one NVIDIA L4 using batches of four images and mixed precision. For the architecture comparison we used the same four inputs, two seconds of warm-up and ten timed repeats. We used random weights for this comparison since we no longer had all the original checkpoints on the same machine. For the clean-depth sampling tests we also timed the trained seed 42 model. These measurements exclude loading and saving images.
+
+\subsection{Paired comparisons}
+The 654 test images come from 215 scenes. We first averaged each image's AbsRel over training seeds, then paired the two models on that image. We kept images of a room together and weighted errors by valid pixel count. We used 10,000 bootstrap resamples of scenes for 95\% intervals and 10,000 random sign flips by scene for two-sided tests.
+
+We report the difference in AbsRel as the effect size. We applied Holm's correction~\cite{holm} across the 42 main comparisons and separately across the four later comparisons with five steps. These exploratory tests measure variation across scenes for the trained models. We also show individual seeds since three runs give limited information about variation after retraining.
+
+\section{Results}
+\subsection{Model comparison and training set size}
+GLPDepth had the lowest mean AbsRel among the standard models on both training sets (Table~\ref{tab:main}). On 50K its error was 0.00926 below DenseDepth's, with a 95\% interval of $[-0.01193,-0.00657]$ and an adjusted $p=0.0042$. Both models were already more accurate with 714 training images than our small U-Net with 43,471 frames.
+
+\begin{keep}
+\begin{grid}{lrrrr}
+& Labeled & \multicolumn{3}{c}{50K}\\\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+Model & AbsRel $\downarrow$ & AbsRel $\downarrow$ & RMSE (m) $\downarrow$ & $\delta_1$ (\%) $\uparrow$\\\midrule
+\rows figures/benchmark.tex
+\bottomrule\end{grid}
+\tc{Depth estimation on the same 654 test images. AbsRel is the mean and sample standard deviation over seeds 42, 43 and 44. RMSE and $\delta_1$ are means over the same seeds. Both diffusion models use ten DDIM steps. We used the three replacement runs for DenseDepth on 50K. Arrows show whether lower ($\downarrow$) or higher ($\uparrow$) is better.\label{tab:main}}
+\end{keep}
+
+The gap on 50K may partly come from hardware, because two of the DenseDepth runs used a T4. When we also trained GLPDepth with seed 42 on a T4, its AbsRel was 0.133, the same as DenseDepth with that seed. On labeled images, GLPDepth stayed ahead when both were repeated on a T4 (0.169 and 0.178). We therefore see the two models as close on 50K, with a small advantage for GLPDepth on the labeled set.
+
+FastDepth gained the most from switching to video frames among the one-pass models. Its AbsRel fell by 0.1111, compared with 0.0342 for DenseDepth. The noise model was the only one whose error increased. The difference was $+0.1013$ with a 95\% interval of $[0.0795,0.1235]$. Table~\ref{tab:pairs} in Appendix~\ref{app:pairs} gives the paired results for all models.
+
+\subsection{Encoder pretraining}
+We repeated training with random encoder weights to see how much of the performance on the small dataset came from pretraining. Table~\ref{tab:init} shows that the largest difference was for GLPDepth. With random weights its error was close to the small U-Net's 0.3388. With ImageNet weights its error was about half as large.
+
+\begin{keep}
+\begin{grid}{lrrrr}
+Model & Random & Pretrained & Difference & 95\% interval\\\midrule
+DenseDepth & 0.2814 & 0.1706 & $-0.1108$ & $[-0.1204,-0.1018]$\\
+FastDepth & 0.3397 & 0.2760 & $-0.0636$ & $[-0.0730,-0.0546]$\\
+GLPDepth & 0.3296 & 0.1654 & $-0.1642$ & $[-0.1792,-0.1503]$\\
+\bottomrule\end{grid}
+\tc{Mean test AbsRel after training on 714 labeled images. The difference is pretrained minus random initialization. Pretraining lowered the error in each of the three runs for every encoder. All three comparisons had adjusted $p=0.0042$.\label{tab:init}}
+\end{keep}
+
+\subsection{Attention gates}
+Adding gates increased DenseDepth's error in all three runs. For GLPDepth the mean fell slightly, but only because of seed 43 (Table~\ref{tab:gate}).
+
+\begin{keep}
+\begin{grid}{lrrrrr}
+Model & Seed 42 & Seed 43 & Seed 44 & Mean & Adjusted $p$\\\midrule
+DenseDepth & $+0.0017$ & $+0.0395$ & $+0.0032$ & $+0.0148$ & 0.0042\\
+GLPDepth & $+0.0015$ & $-0.0100$ & $+0.0013$ & $-0.0024$ & 0.0214\\
+\bottomrule\end{grid}
+\tc{Change in test AbsRel after adding attention gates to pretrained models on the labeled set. Positive values mean the gates increased the error. The tests compare scenes after averaging over seeds. Only one GLPDepth run improved.\label{tab:gate}}
+\end{keep}
+
+\subsection{Changing the diffusion target}
+We first checked the validation curves because the noise model performed worse than U-Net on both sets. The error sometimes increased sharply from one epoch to the next (Figure~\ref{fig:val}). We used validation MAE to compare training runs since the two squared losses have different targets.
+
+\begin{keep}
+\panel[.78]{main/plots/training_validation_mae}
+\fc{Validation MAE in meters over 15 epochs. Each line represents one seed. Both objectives use ten sampling steps for validation. The orange lines correspond to predicting noise and the blue lines to predicting clean depth.\label{fig:val}}
+\end{keep}
+
+We tried predicting clean depth first on the labeled set. Averaged over three seeds, the best validation MAE improved from 1.442\,m to 0.863\,m, so we also trained this version on 50K using an L4.
+
+At ten steps, the test AbsRel on 50K fell from 0.6358 to 0.1874. The paired difference was $-0.4484$ with a 95\% interval of $[-0.4904,-0.4090]$ and adjusted $p=0.0042$. The difference was large, but the training hardware and the order of training examples also changed between the experiments.
+
+\subsection{How many sampling steps do we need?}
+\nopagebreak We evaluated each saved diffusion checkpoint at 5, 10, 20 and 50 steps. The initial noise seed was 42 for all settings. The two objectives gave opposite trends (Figure~\ref{fig:long}).
+
+\begin{keep}
+\pairplot{noise}{clean}
+\fc{Mean test AbsRel against the number of DDIM steps for the \textcolor{rust}{labeled set (orange squares)} and \textcolor{ocean}{50K set (teal circles)}. Each point averages three training seeds with sampling seed 42, and the bars show one standard deviation. The horizontal positions mark the four tested schedules. The panels use different vertical scales so the smaller changes for the clean target are visible.\label{fig:long}}
+\end{keep}
+
+With noise prediction the 50K error fell by about 0.026 from five to ten steps and again from ten to twenty, then leveled off. With clean depth, five steps already gave the lowest error of the four settings. The error rose from 0.1842 at five steps to 0.1916 at 50 steps. Since five was the shortest schedule we had tested, we decided to check what happened below it.
+
+\subsection{One to five steps with the same checkpoints}
+We reused the three clean-depth models trained on 50K. We first ranked the five schedules by mean validation AbsRel. Two steps gave the lowest value (0.23274), followed by three (0.23490). We saved this choice before running the new test evaluations. As a check, we also repeated five steps. The per-image scores matched our earlier results exactly for all three seeds.
+
+\begin{keep}
+\pairplot{short}{fps}
+\fc{Short DDIM schedules on 50K. The horizontal axis gives the number of denoiser calls. The left plot averages test AbsRel over the three checkpoints, with bars of one standard deviation. Its axis does not start at zero. Most of the spread comes from the checkpoints, and two steps beat five for each of them. The right plot shows throughput for the trained seed 42 checkpoint on the L4 with a batch size of four.\label{fig:short}}
+\end{keep}
+
+Two steps gave the lowest test AbsRel and processed 1.73 times as many images per second as five (Figure~\ref{fig:short}). The relative reduction in error was 2.4\%. One step was fastest, but its error was close to that of five steps. Table~\ref{tab:short} gives the differences for the four new settings.
+
+\begin{keep}
+\begin{grid}{crrrrr}
+Steps & AbsRel & Images/s & Difference & 95\% interval & Adj. $p$\\\midrule
+1 & 0.18478 & 317.7 & $+0.00059$ & $[-0.00078,+0.00201]$ & 0.4178\\
+2 & 0.17978 & 228.5 & $-0.00441$ & $[-0.00567,-0.00312]$ & 0.0004\\
+3 & 0.18199 & 184.5 & $-0.00220$ & $[-0.00268,-0.00170]$ & 0.0004\\
+4 & 0.18390 & 157.2 & $-0.00029$ & $[-0.00053,-0.00003]$ & 0.0500\\
+5 & 0.18419 & 132.0 & --- & --- & ---\\
+\bottomrule\end{grid}
+\tc{Each difference is the test AbsRel at the given step count minus the repeated five-step result. The intervals are based on test scenes. We adjusted the four $p$-values together. The result at four steps is borderline and the change is less than 0.0003.\label{tab:short}}
+\end{keep}
+
+\subsection{Model size and inference speed}
+The small U-Net was fastest overall. Of the three models we fine-tuned, FastDepth used the fewest parameters and ran about 2.8 times as fast as GLPDepth. Table~\ref{tab:speed} also shows why parameter count alone is a poor estimate of speed. GLPDepth has more parameters than DenseDepth but processed more images per second.
+
+\begin{keep}
+\begin{grid}{lrrrr}
+Architecture & Parameters (M) & Images/s & Batch (ms) & Peak (MiB)\\\midrule
+\rows figures/speed.tex
+\bottomrule\end{grid}
+\tc{L4 forward passes with random weights, mixed precision and batches of four. Speed is the mean and standard deviation of ten repeats. Batch time and peak allocated GPU memory refer to inference. Both diffusion rows use ten steps and include the frozen encoder in the parameter count.\label{tab:speed}}
+\end{keep}
+
+Of the 24.20 million parameters in diffusion, only 0.69 million were trainable. At ten steps the trained clean model ran at 78.8 images/s, within 1\% of its random-weight timing. We could not check this for the other models.
+
+\subsection{What the predictions look like}
+Figure~\ref{fig:room} shows a kitchen with many small objects on the counter and a dining room with chairs at several distances and a wall more than 5\,m away.
+
+\begin{keep}
+\examples{examples-main}
+\fc{Test images 769 (kitchen) and 1449 (dining room). We trained on 50K with seed 42 and used ten steps for diffusion. For each room, the top row shows RGB and predictions. The bottom row shows true depth and absolute errors. We cap displayed depth at 6\,m and error at 2\,m. Evaluation uses depths up to 10\,m.\label{fig:room}}
+\end{keep}
+
+In the kitchen, the small U-Net loses the outline of the counter. DenseDepth and GLPDepth separate the counter from the background, although both make errors along the narrow vertical boundary on the right. In the dining room the same two models keep the shape of the chairs, while FastDepth blurs them. All models have large errors at the far wall on the left and around the backs of the chairs.
+
+The noise model places much of the dining room several meters too far away. Predicting clean depth recovers the layout of both rooms, but its edges are softer than those of DenseDepth and GLPDepth. We saw no advantage for diffusion at object boundaries. Appendix~\ref{app:examples} shows two more rooms and the effect of the step count.
+
+\subsection{Which rooms are harder?}
+We grouped test images by room type (Table~\ref{tab:rooms}). GLPDepth had the lowest AbsRel in five groups. In dining rooms, DenseDepth narrowly led GLPDepth (0.13054 vs.\ 0.13135). Both round to 0.131. FastDepth beat clean-depth diffusion in all six groups.
+
+\begin{keep}
+\begin{grid}{lrrrrrrr}
+Room type & Images & U-Net & Dense & Fast & GLP & Noise & Clean\\\midrule
+\rows figures/rooms.tex
+\bottomrule\end{grid}
+\tc{Test AbsRel on 50K for the six most common room types, pooled over valid pixels and averaged over three seeds. They cover 555 of the 654 test images. Both diffusion models use ten steps.\label{tab:rooms}}
+\end{keep}
+
+Bathrooms had the highest AbsRel for every model. Kitchens came second except for GLPDepth, where offices had slightly higher error. GLPDepth's MAE was lower in bathrooms (0.308\,m) than in living rooms (0.372\,m). The same error in meters counts more in AbsRel when surfaces are closer.
+
+\section{Discussion}
+\subsection{What mattered most for accuracy?}
+As expected, GLPDepth gave the lowest error, but the encoder weights mattered more than the choice of network. On the labeled set, removing pretraining changed GLPDepth's AbsRel by 0.1642, while pretrained GLPDepth and DenseDepth differed by only 0.0052. With random weights, DenseDepth would have ranked first.
+
+This agrees with the motivation for transfer learning in DenseDepth~\cite{dense}. It also makes it difficult to attribute GLPDepth's result to self-attention alone. We used the local and global feature fusion from GLPDepth~\cite{glp} but omitted its vertical CutDepth augmentation. FastDepth~\cite{fast} was pruned for an embedded device, so our frame rates cannot be compared directly, but even without pruning our version was the fastest pretrained model.
+
+\begin{keep}
+\begin{grid}{lrrrl}
+Published model & AbsRel & RMSE (m) & $\delta_1$ (\%) & Our version on 50K (AbsRel, RMSE, $\delta_1$)\\\midrule
+DenseDepth~\cite{dense} & 0.123 & 0.465 & 84.6 & 0.136, 0.577, 82.7\\
+FastDepth~\cite{fast} & --- & 0.604 & 77.1 & 0.165, 0.668, 76.4\\
+GLPDepth~\cite{glp} & 0.098 & 0.344 & 91.5 & 0.127, 0.554, 84.6\\
+DDP, three steps~\cite{ddp} & 0.094 & 0.329 & 92.1 & 0.180, 0.674, 72.5 (clean, two steps)\\
+\bottomrule\end{grid}
+\tc{Results reported in the original papers on NYU Depth V2 next to ours. The FastDepth paper does not report AbsRel. Input size, training length and evaluation crop differ, so the comparison is only approximate.\label{tab:published}}
+\end{keep}
+
+Table~\ref{tab:published} compares our scores with the original papers. FastDepth and DenseDepth came close in $\delta_1$ with 15 epochs and smaller inputs. The gap is larger for GLPDepth. Its authors trained on $576\times448$ crops with stronger augmentation, while we used $320\times240$ images and a $160\times120$ output. DDP uses a much larger trainable network than our denoiser with 0.69 million trainable parameters.
+
+We were surprised by how much FastDepth benefited from the extra frames. Its error on 50K was close to that of GLPDepth on the labeled images. Appendix~\ref{app:curves} shows how the validation errors changed during training. The two training sets also differ in how depth is stored and how many updates the optimizer makes. With equal epochs, training on 50K gives roughly 61 times as many batches, so more images and longer training are mixed in this comparison.
+
+\subsection{Did the gates help?}
+We added gates because we expected the decoder to benefit from filtering local details. For DenseDepth the change went in the opposite direction in every run. One possible explanation is that a coarse mask removes some of the fine structure needed near depth changes. GLPDepth already learns how much weight to give local features, so an extra mask may have less to add. Inspecting the masks would help test these explanations.
+
+For GLPDepth, gates lowered AbsRel in 127 of 215 scenes after averaging over seeds. The mean difference favored gates (adjusted $p=0.0214$), but only one of the three training seeds improved. We would keep the simpler decoder for now.
+
+\subsection{What we learned from diffusion}
+DepthGen~\cite{depthgen} used an $L_1$ loss and unrolled a denoising step during training. We used squared error at one random time step per image. Our initial noise model missed even large surfaces in some rooms. Equation~\ref{eq:recover} suggests one reason. At the first sampling step, the estimated depth depends heavily on how accurately the network can subtract the noise. Predicting depth directly avoids that division. The validation curves were also much smoother with this target.
+
+The step experiment is easier to interpret since we reused exactly the same weights. DDP~\cite{ddp} also predicts the clean map. Its authors found that accuracy peaks after a few steps and then drops slightly. They explain this by sampling drift. During training the network sees noisy versions of the true map, but at test time it has to refine its own imperfect estimate. Our clean-depth results follow the same pattern with a far smaller denoiser, and the peak comes at two steps. The noise model kept improving up to 50 steps, so the best schedule seems to depend on the training target.
+
+Two-step diffusion took 17.5\,ms per batch on the L4, compared with 29.6\,ms for DenseDepth and 23.5\,ms for GLPDepth. Only diffusion used trained weights in this comparison. Its error was still higher than FastDepth's on 50K.
+
+\subsection{Limitations and further work}
+The main limitation is that not all models were trained on the same GPU. Repeating the 50K noise model on a T4 with the same seed reduced AbsRel from 0.669 to 0.526. This is still far above the clean-depth scores, but it shows how much that model can move. Training both targets on one GPU with identical batches would give a better estimate of the difference.
+
+The room types show where errors are larger, but not whether distance, reflections or occlusion caused them. A next step is to report errors near depth edges separately. We also fixed the sampling seed, so we do not know whether the variation between samples could serve as an uncertainty estimate.
+
+\subsection{Conclusion}
+GLPDepth gave the lowest error on 50K, followed by DenseDepth. Pretraining helped all three encoders, while the gates gave mixed results. For clean-depth diffusion, two steps were faster and more accurate than five. We tested only indoor scenes and one denoiser size.
+
+\section{Individual Contributions}
+We implemented all the models together. Mohammadarman Yazdani ran the U-Net, DenseDepth and FastDepth experiments. Mohammadshayan Shabani ran the GLPDepth and diffusion experiments. Mohammadshayan wrote the report and Mohammadarman reviewed it.
+
+\textbf{Use of generative AI.} We used ChatGPT and Codex (OpenAI) to help write and debug code, analyze results and draft the report. We used Claude (Anthropic) to prepare the Colab notebooks, revise the text and make tables and figures. We also used Gemini (Google) for feedback on the report. We ran the experiments ourselves.\par
+\begingroup
+\footnotesize
+\setlength{\parskip}{0pt}
+\begin{multicols}{2}
+\begin{thebibliography}{99}\raggedright
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{eigen} D.~Eigen, C.~Puhrsch and R.~Fergus, ``Depth map prediction from a single image using a multi-scale deep network,'' \emph{NeurIPS}, 2014.
+\bibitem{imagenet} J.~Deng et al., ``ImageNet: A large-scale hierarchical image database,'' \emph{CVPR}, 2009.
+\bibitem{dense} I.~Alhashim and P.~Wonka, ``High quality monocular depth estimation via transfer learning,'' \href{https://arxiv.org/abs/1812.11941}{\emph{arXiv:1812.11941}}, 2018.
+\bibitem{fast} D.~Wofk et al., ``FastDepth: Fast monocular depth estimation on embedded systems,'' \href{https://arxiv.org/abs/1903.03273}{\emph{ICRA}}, 2019.
+\bibitem{glp} D.~Kim et al., ``Global-local path networks for monocular depth estimation with vertical CutDepth,'' \href{https://arxiv.org/abs/2201.07436}{\emph{arXiv:2201.07436}}, 2022.
+\bibitem{depthgen} S.~Saxena et al., ``Monocular depth estimation using diffusion models,'' \href{https://arxiv.org/abs/2302.14816}{\emph{arXiv:2302.14816}}, 2023.
+\bibitem{ddp} Y.~Ji et al., ``DDP: Diffusion model for dense visual prediction,'' \href{https://arxiv.org/abs/2303.17559}{\emph{ICCV}}, 2023.
+\bibitem{nyu} N.~Silberman et al., ``Indoor segmentation and support inference from RGBD images,'' \emph{ECCV}, 2012. \href{https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html}{NYU dataset documentation}.
+\bibitem{archive} S.~Rakshit, \href{https://www.kaggle.com/datasets/soumikrakshit/nyu-depth-v2}{``NYU Depth V2,''} Kaggle, dataset mirror, \emph{soumikrakshit/nyu-depth-v2}.
+\bibitem{unet} O.~Ronneberger, P.~Fischer and T.~Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' \emph{MICCAI}, 2015.
+\bibitem{densenet} G.~Huang et al., ``Densely connected convolutional networks,'' \emph{CVPR}, 2017.
+\bibitem{ssim} Z.~Wang et al., ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol.~13, no.~4, pp.~600--612, 2004.
+\bibitem{mobilenet} M.~Sandler et al., ``MobileNetV2: Inverted residuals and linear bottlenecks,'' \emph{CVPR}, 2018.
+\bibitem{segformer} E.~Xie et al., ``SegFormer: Simple and efficient design for semantic segmentation with transformers,'' \emph{NeurIPS}, 2021.
+\bibitem{gate} O.~Oktay et al., ``Attention U-Net: Learning where to look for the pancreas,'' \emph{MIDL}, 2018.
+\bibitem{resnet} K.~He et al., ``Deep residual learning for image recognition,'' \emph{CVPR}, 2016.
+\bibitem{ddpm} J.~Ho, A.~Jain and P.~Abbeel, ``Denoising diffusion probabilistic models,'' \href{https://arxiv.org/abs/2006.11239}{\emph{NeurIPS}}, 2020.
+\bibitem{ddim} J.~Song, C.~Meng and S.~Ermon, ``Denoising diffusion implicit models,'' \href{https://arxiv.org/abs/2010.02502}{\emph{ICLR}}, 2021.
+\bibitem{adam} D.~P. Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' \emph{ICLR}, 2015.
+\bibitem{holm} S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol.~6, pp.~65--70, 1979.
+\end{thebibliography}
+\end{multicols}
+\endgroup
+
+\newpage
+\appendix
+\section{Test errors for all settings}\label{app:errors}
+In the following tables L stands for the 714 labeled training pairs and 50K for the 43,471 video frames. Dense, Fast and GLP refer to DenseDepth, FastDepth and GLPDepth. The suffixes ``rand.'' and ``gate'' mark random encoder weights and attention gates. Noise and Clean give the diffusion target followed by the number of DDIM steps.
+
+\begin{grid}{lrrrr}
+Setting & AbsRel & MAE (m) & RMSE (m) & $E_{\log}$\\\midrule
+\rows figures/errors.tex
+\bottomrule\end{grid}
+\tc{Test errors for the 33 settings, each shown as mean $\pm$ sample standard deviation over three training seeds. Smaller values are better for all four metrics. The scores use the original five-step evaluation once. All repeated five-step scores matched.\label{tab:errors}}
+
+\newpage
+\section{Threshold accuracies}
+We used the same set of valid pixels at all three thresholds. The values in Table~\ref{tab:acc} are fractions. For example, a $\delta_1$ of 0.846 means that about 84.6\% of the predictions were within a factor of 1.25 of the true depth.
+
+\begin{grid}{lrrr}
+Setting & $\delta_1$ & $\delta_2$ & $\delta_3$\\\midrule
+\rows figures/accuracy.tex
+\bottomrule\end{grid}
+\tc{Fraction of valid test pixels within factors of $1.25$, $1.25^2$ and $1.25^3$ of the true depth. We report the mean and sample standard deviation over the same seeds as in Table~\ref{tab:errors}. Higher values are better. L and 50K denote the training set.\label{tab:acc}}
+
+\newpage
+\section{Individual training seeds}
+The 99 entries in the three seed columns of Table~\ref{tab:seed} include multiple evaluations of the same diffusion checkpoints. Changing the number of DDIM steps does not require training again.
+
+\begin{grid}{lrrrr}
+Setting & Seed 42 & Seed 43 & Seed 44 & Mean $\pm$ SD\\\midrule
+\rows figures/seeds.tex
+\bottomrule\end{grid}
+\tc{Test AbsRel for every training seed. We used the same initial noise seed of 42 for diffusion sampling, including when the training seed was 43 or 44. For the clean model on 50K, two steps gave lower error than five in each column.\label{tab:seed}}
+
+\newpage
+\section{Paired differences in AbsRel}\label{app:pairs}
+\begingroup
+\renewcommand{\arraystretch}{1.02}
+\begin{grid}{llrrr}
+A & B & A minus B & 95\% interval & Adj. $p$\\\midrule
+\rows figures/paired.tex
+\bottomrule\end{grid}
+\endgroup
+\tc{Main comparisons on 215 test scenes. Negative values favor A. Intervals are individual scene bootstrap intervals. The last column uses Holm correction across all 42 tests. Repeated values arise from the finite number of sign flips and the adjustment. Table~\ref{tab:short} reports the four follow-up tests separately.\label{tab:pairs}}
+
+\newpage
+\section{Validation curves for the one-pass models}\label{app:curves}
+\pairplot{curve-unet}{curve-densedepth}
+\pairplot{curve-fastdepth}{curve-glpdepth}
+\fc{Validation MAE in meters against training epoch. Orange squares show training on labeled images and teal circles show training on video frames. Each point averages three seeds. For DenseDepth on video frames we used the replacement runs. Each panel has its own vertical scale to show changes within a model.\label{fig:single}}
+
+Figure~\ref{fig:single} shows a difference between FastDepth and the two larger pretrained models. On the labeled set FastDepth had its lowest mean validation error at the last epoch. DenseDepth reached its minimum at epoch 11 and GLPDepth at epoch 13. A longer run might therefore change the comparison. We selected the best epoch separately for each seed throughout the project.
+
+\subsection{Choosing the short sampling schedule}
+\begin{grid}{crrrr}
+Steps & Seed 42 & Seed 43 & Seed 44 & Mean\\\midrule
+\rows figures/choice.tex
+\bottomrule\end{grid}
+\tc{Validation AbsRel on 81 images using the clean-depth checkpoints trained on the 50K set. We minimized the last column over the five schedules. These values were saved before evaluating the new schedules on the test images.\label{tab:choice}}
+
+Table~\ref{tab:choice} gives the scores we used for the decision on page~\pageref{tab:short}. Four steps gave the lowest error for seed 44, but two steps gave the lowest mean. We used one common step count for all three seeds. The decision to try fewer than five steps came from the earlier test results, so we treat this follow-up as exploratory.
+
+\newpage
+\section{Training curves and hardware checks}\label{app:checks}
+\panel[.7]{main/plots/training_x0}
+\fc{Clean-depth training over 15 epochs. Each line is a training seed. Dashed lines show labeled data and solid lines show 50K. The left panel gives the squared loss in normalized depth. The right panel shows training MAE in meters at randomly sampled noise levels. The validation curves in Figure~\ref{fig:val} use a full ten-step prediction.\label{fig:train}}
+
+The training error in Figure~\ref{fig:train} continued to fall after the best validation epoch. For the 50K clean-depth model we used epochs 11, 8 and 13 for seeds 42, 43 and 44. All sampling schedules used these same three checkpoints.
+
+\subsection{Why we repeated DenseDepth}
+The original 50K histories for seeds 43 and 44 contained invalid losses starting at epochs 4 and 3. Both had earlier checkpoints that still gave plausible test results. We added checks to stop training when the loss or depth error becomes non-finite. Seed 44 failed again in full precision, this time with a non-finite gradient norm during the first epoch.
+
+When we repeated identical training steps locally, GPU 1 gave four incorrect results in 6,069 trials. GPU 0 gave none in 5,380 trials. For the replacement runs we used a Tesla T4 for seeds 42 and 44 and a local RTX 2080 Ti for seed 43. All three completed 15 epochs. We used epochs 5, 5 and 1 respectively and tested all three on a T4 with mixed precision.
+
+\subsection{What we could check}
+We repeated seed 42 of the standard models on T4s (Table~\ref{tab:repeat}). GLPDepth and FastDepth on 50K were 4 to 5\% worse there, and the noise model changed the most. We also repeated FastDepth on 50K on the other local card. Its validation curve and test scores matched the original run exactly, so in that case the change came from the T4 and not from the faulty card. We did not repeat seeds 43 and 44.
+
+\begin{grid}{lrrrr}
+& \multicolumn{2}{c}{Labeled} & \multicolumn{2}{c}{50K}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Local & T4 & Local & T4\\\midrule
+Small U-Net & 0.321 & 0.318 & 0.248 & 0.247\\
+DenseDepth & 0.170 & 0.178 & --- & 0.133\\
+FastDepth & 0.278 & 0.279 & 0.165 & 0.172\\
+GLPDepth & 0.166 & 0.169 & 0.127 & 0.133\\
+Diffusion, noise & 0.613 & 0.485 & 0.669 & 0.526\\
+\bottomrule\end{grid}
+\tc{Test AbsRel for seed 42 on the local cards and on a T4. Diffusion uses ten steps. The original local DenseDepth run on 50K is left out because that group was replaced. DenseDepth on 50K used full precision.\label{tab:repeat}}
+
+We trained clean-depth diffusion on the labeled set on T4 hardware and on 50K on a Colab L4. The Colab notebook restarted data workers each epoch to allow resuming training, which changed the order of examples after the first epoch.
+
+\subsection{Reproducing the tables}
+\raggedright The \href{https://github.com/shayanshabani/depth-estimation-bench}{\textbf{project repository}} contains the training scripts, Colab notebooks and exported scores. From the repository root, run \emph{python scripts/merge\_colab\_results.py}, then \emph{python final\_report/tables.py} and \emph{python final\_report/examples.py}. The first script verifies the exported files. The others prepare the tables, plots and example images. No step needs the dataset or checkpoints.
+
+\section{Additional examples}\label{app:examples}
+\examples{examples-more}
+\fc{Test images 413 (kitchen) and 1149 (bedroom), with the layout of Figure~\ref{fig:room}. We cap displayed depth at 6\,m and error at 2\,m. Evaluation uses depths up to 10\,m. The noise model makes large errors on the right side of the counter and at the left edge of the dark shelf. Clean-depth prediction reduces them but misses detail in the same places. The bedroom image is very dark, and here GLPDepth has larger errors than DenseDepth on the wall to the right.\label{fig:kitchen}}
+
+\panel[.95]{short/plots/example_seed42_1449}
+\fc{The dining room from Figure~\ref{fig:room} with one to five DDIM steps and the clean-depth checkpoint from seed 42. The top row shows the input and predictions. The bottom row shows true depth and absolute errors. The predictions change little with the number of steps.\label{fig:steps}}
+\end{document}
