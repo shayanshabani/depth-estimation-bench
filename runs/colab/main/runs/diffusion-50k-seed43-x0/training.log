@@ -1,0 +1,166 @@
+2026-12-29 15:28:01 Seed 43: starting at epoch 1/15 on NVIDIA L4, torch 2.14.1+cu130
+2026-12-29 15:28:33 Seed 43, epoch 1, batch 1000: mean loss so far 0.03350
+2026-12-29 15:29:03 Seed 43, epoch 1, batch 2000: mean loss so far 0.02507
+2026-12-29 15:29:33 Seed 43, epoch 1, batch 3000: mean loss so far 0.02138
+2026-12-29 15:30:03 Seed 43, epoch 1, batch 4000: mean loss so far 0.01906
+2026-12-29 15:30:34 Seed 43, epoch 1, batch 5000: mean loss so far 0.01755
+2026-12-29 15:31:04 Seed 43, epoch 1, batch 6000: mean loss so far 0.01641
+2026-12-29 15:31:34 Seed 43, epoch 1, batch 7000: mean loss so far 0.01548
+2026-12-29 15:32:05 Seed 43, epoch 1, batch 8000: mean loss so far 0.01475
+2026-12-29 15:32:35 Seed 43, epoch 1, batch 9000: mean loss so far 0.01411
+2026-12-29 15:33:06 Seed 43, epoch 1, batch 10000: mean loss so far 0.01355
+2026-12-29 15:33:35 Seed 43, epoch 1/15: loss 0.01312, train MAE 0.3948 m, val MAE 0.8557 m, val AbsRel 0.3002, best epoch 1, 331 s train + 1 s val, peak 0.39 GiB, about 1.3 h left
+2026-12-29 15:34:07 Seed 43, epoch 2, batch 1000: mean loss so far 0.00770
+2026-12-29 15:34:37 Seed 43, epoch 2, batch 2000: mean loss so far 0.00773
+2026-12-29 15:35:07 Seed 43, epoch 2, batch 3000: mean loss so far 0.00778
+2026-12-29 15:35:37 Seed 43, epoch 2, batch 4000: mean loss so far 0.00774
+2026-12-29 15:36:08 Seed 43, epoch 2, batch 5000: mean loss so far 0.00765
+2026-12-29 15:36:40 Seed 43, epoch 2, batch 6000: mean loss so far 0.00755
+2026-12-29 15:37:10 Seed 43, epoch 2, batch 7000: mean loss so far 0.00747
+2026-12-29 15:37:41 Seed 43, epoch 2, batch 8000: mean loss so far 0.00736
+2026-12-29 15:38:11 Seed 43, epoch 2, batch 9000: mean loss so far 0.00729
+2026-12-29 15:38:41 Seed 43, epoch 2, batch 10000: mean loss so far 0.00724
+2026-12-29 15:39:10 Seed 43, epoch 2/15: loss 0.00717, train MAE 0.2906 m, val MAE 0.7950 m, val AbsRel 0.2428, best epoch 2, 333 s train + 1 s val, peak 0.39 GiB, about 1.2 h left
+2026-12-29 15:39:41 Seed 43, epoch 3, batch 1000: mean loss so far 0.00631
+2026-12-29 15:40:12 Seed 43, epoch 3, batch 2000: mean loss so far 0.00618
+2026-12-29 15:40:42 Seed 43, epoch 3, batch 3000: mean loss so far 0.00616
+2026-12-29 15:41:14 Seed 43, epoch 3, batch 4000: mean loss so far 0.00615
+2026-12-29 15:41:44 Seed 43, epoch 3, batch 5000: mean loss so far 0.00613
+2026-12-29 15:42:14 Seed 43, epoch 3, batch 6000: mean loss so far 0.00611
+2026-12-29 15:42:46 Seed 43, epoch 3, batch 7000: mean loss so far 0.00608
+2026-12-29 15:43:16 Seed 43, epoch 3, batch 8000: mean loss so far 0.00604
+2026-12-29 15:43:46 Seed 43, epoch 3, batch 9000: mean loss so far 0.00601
+2026-12-29 15:44:17 Seed 43, epoch 3, batch 10000: mean loss so far 0.00598
+2026-12-29 15:44:46 Seed 43, epoch 3/15: loss 0.00597, train MAE 0.2632 m, val MAE 0.8421 m, val AbsRel 0.3254, best epoch 2, 334 s train + 1 s val, peak 0.39 GiB, about 1.1 h left
+2026-12-29 15:45:17 Seed 43, epoch 4, batch 1000: mean loss so far 0.00532
+2026-12-29 15:45:47 Seed 43, epoch 4, batch 2000: mean loss so far 0.00529
+2026-12-29 15:46:18 Seed 43, epoch 4, batch 3000: mean loss so far 0.00529
+2026-12-29 15:46:49 Seed 43, epoch 4, batch 4000: mean loss so far 0.00533
+2026-12-29 15:47:19 Seed 43, epoch 4, batch 5000: mean loss so far 0.00537
+2026-12-29 15:47:50 Seed 43, epoch 4, batch 6000: mean loss so far 0.00534
+2026-12-29 15:48:20 Seed 43, epoch 4, batch 7000: mean loss so far 0.00533
+2026-12-29 15:48:52 Seed 43, epoch 4, batch 8000: mean loss so far 0.00534
+2026-12-29 15:49:22 Seed 43, epoch 4, batch 9000: mean loss so far 0.00532
+2026-12-29 15:49:53 Seed 43, epoch 4, batch 10000: mean loss so far 0.00530
+2026-12-29 15:50:22 Seed 43, epoch 4/15: loss 0.00529, train MAE 0.2469 m, val MAE 0.7815 m, val AbsRel 0.2399, best epoch 4, 334 s train + 1 s val, peak 0.39 GiB, about 1.0 h left
+2026-12-29 15:50:53 Seed 43, epoch 5, batch 1000: mean loss so far 0.00494
+2026-12-29 15:51:23 Seed 43, epoch 5, batch 2000: mean loss so far 0.00495
+2026-12-29 15:51:54 Seed 43, epoch 5, batch 3000: mean loss so far 0.00493
+2026-12-29 15:52:25 Seed 43, epoch 5, batch 4000: mean loss so far 0.00493
+2026-12-29 15:52:55 Seed 43, epoch 5, batch 5000: mean loss so far 0.00491
+2026-12-29 15:53:26 Seed 43, epoch 5, batch 6000: mean loss so far 0.00490
+2026-12-29 15:53:56 Seed 43, epoch 5, batch 7000: mean loss so far 0.00489
+2026-12-29 15:54:26 Seed 43, epoch 5, batch 8000: mean loss so far 0.00488
+2026-12-29 15:54:57 Seed 43, epoch 5, batch 9000: mean loss so far 0.00486
+2026-12-29 15:55:28 Seed 43, epoch 5, batch 10000: mean loss so far 0.00485
+2026-12-29 15:55:57 Seed 43, epoch 5/15: loss 0.00484, train MAE 0.2351 m, val MAE 0.7549 m, val AbsRel 0.2542, best epoch 5, 332 s train + 1 s val, peak 0.39 GiB, about 0.9 h left
+2026-12-29 15:56:28 Seed 43, epoch 6, batch 1000: mean loss so far 0.00460
+2026-12-29 15:56:59 Seed 43, epoch 6, batch 2000: mean loss so far 0.00456
+2026-12-29 15:57:29 Seed 43, epoch 6, batch 3000: mean loss so far 0.00452
+2026-12-29 15:58:00 Seed 43, epoch 6, batch 4000: mean loss so far 0.00455
+2026-12-29 15:58:31 Seed 43, epoch 6, batch 5000: mean loss so far 0.00456
+2026-12-29 15:59:01 Seed 43, epoch 6, batch 6000: mean loss so far 0.00456
+2026-12-29 15:59:31 Seed 43, epoch 6, batch 7000: mean loss so far 0.00454
+2026-12-29 16:00:02 Seed 43, epoch 6, batch 8000: mean loss so far 0.00454
+2026-12-29 16:00:32 Seed 43, epoch 6, batch 9000: mean loss so far 0.00455
+2026-12-29 16:01:02 Seed 43, epoch 6, batch 10000: mean loss so far 0.00453
+2026-12-29 16:01:31 Seed 43, epoch 6/15: loss 0.00453, train MAE 0.2267 m, val MAE 0.7341 m, val AbsRel 0.2473, best epoch 6, 332 s train + 1 s val, peak 0.39 GiB, about 0.8 h left
+2026-12-29 16:02:02 Seed 43, epoch 7, batch 1000: mean loss so far 0.00433
+2026-12-29 16:02:33 Seed 43, epoch 7, batch 2000: mean loss so far 0.00425
+2026-12-29 16:03:02 Seed 43, epoch 7, batch 3000: mean loss so far 0.00429
+2026-12-29 16:03:32 Seed 43, epoch 7, batch 4000: mean loss so far 0.00428
+2026-12-29 16:04:02 Seed 43, epoch 7, batch 5000: mean loss so far 0.00430
+2026-12-29 16:04:33 Seed 43, epoch 7, batch 6000: mean loss so far 0.00429
+2026-12-29 16:05:04 Seed 43, epoch 7, batch 7000: mean loss so far 0.00431
+2026-12-29 16:05:34 Seed 43, epoch 7, batch 8000: mean loss so far 0.00433
+2026-12-29 16:06:06 Seed 43, epoch 7, batch 9000: mean loss so far 0.00432
+2026-12-29 16:06:36 Seed 43, epoch 7, batch 10000: mean loss so far 0.00431
+2026-12-29 16:07:05 Seed 43, epoch 7/15: loss 0.00430, train MAE 0.2202 m, val MAE 0.7691 m, val AbsRel 0.2806, best epoch 6, 332 s train + 1 s val, peak 0.39 GiB, about 0.7 h left
+2026-12-29 16:07:37 Seed 43, epoch 8, batch 1000: mean loss so far 0.00420
+2026-12-29 16:08:08 Seed 43, epoch 8, batch 2000: mean loss so far 0.00413
+2026-12-29 16:08:38 Seed 43, epoch 8, batch 3000: mean loss so far 0.00413
+2026-12-29 16:09:09 Seed 43, epoch 8, batch 4000: mean loss so far 0.00412
+2026-12-29 16:09:40 Seed 43, epoch 8, batch 5000: mean loss so far 0.00412
+2026-12-29 16:10:12 Seed 43, epoch 8, batch 6000: mean loss so far 0.00410
+2026-12-29 16:10:42 Seed 43, epoch 8, batch 7000: mean loss so far 0.00410
+2026-12-29 16:11:13 Seed 43, epoch 8, batch 8000: mean loss so far 0.00409
+2026-12-29 16:11:44 Seed 43, epoch 8, batch 9000: mean loss so far 0.00409
+2026-12-29 16:12:14 Seed 43, epoch 8, batch 10000: mean loss so far 0.00408
+2026-12-29 16:12:43 Seed 43, epoch 8/15: loss 0.00407, train MAE 0.2144 m, val MAE 0.7224 m, val AbsRel 0.2362, best epoch 8, 335 s train + 1 s val, peak 0.39 GiB, about 0.7 h left
+2026-12-29 16:13:14 Seed 43, epoch 9, batch 1000: mean loss so far 0.00393
+2026-12-29 16:13:44 Seed 43, epoch 9, batch 2000: mean loss so far 0.00391
+2026-12-29 16:14:15 Seed 43, epoch 9, batch 3000: mean loss so far 0.00392
+2026-12-29 16:14:46 Seed 43, epoch 9, batch 4000: mean loss so far 0.00395
+2026-12-29 16:15:16 Seed 43, epoch 9, batch 5000: mean loss so far 0.00396
+2026-12-29 16:15:46 Seed 43, epoch 9, batch 6000: mean loss so far 0.00396
+2026-12-29 16:16:17 Seed 43, epoch 9, batch 7000: mean loss so far 0.00396
+2026-12-29 16:16:47 Seed 43, epoch 9, batch 8000: mean loss so far 0.00395
+2026-12-29 16:17:18 Seed 43, epoch 9, batch 9000: mean loss so far 0.00394
+2026-12-29 16:17:48 Seed 43, epoch 9, batch 10000: mean loss so far 0.00394
+2026-12-29 16:18:17 Seed 43, epoch 9/15: loss 0.00393, train MAE 0.2105 m, val MAE 0.7466 m, val AbsRel 0.2401, best epoch 8, 332 s train + 1 s val, peak 0.39 GiB, about 0.6 h left
+2026-12-29 16:18:49 Seed 43, epoch 10, batch 1000: mean loss so far 0.00373
+2026-12-29 16:19:20 Seed 43, epoch 10, batch 2000: mean loss so far 0.00376
+2026-12-29 16:19:50 Seed 43, epoch 10, batch 3000: mean loss so far 0.00378
+2026-12-29 16:20:21 Seed 43, epoch 10, batch 4000: mean loss so far 0.00380
+2026-12-29 16:20:51 Seed 43, epoch 10, batch 5000: mean loss so far 0.00379
+2026-12-29 16:21:22 Seed 43, epoch 10, batch 6000: mean loss so far 0.00379
+2026-12-29 16:21:52 Seed 43, epoch 10, batch 7000: mean loss so far 0.00378
+2026-12-29 16:22:23 Seed 43, epoch 10, batch 8000: mean loss so far 0.00379
+2026-12-29 16:22:54 Seed 43, epoch 10, batch 9000: mean loss so far 0.00379
+2026-12-29 16:23:25 Seed 43, epoch 10, batch 10000: mean loss so far 0.00379
+2026-12-29 16:23:53 Seed 43, epoch 10/15: loss 0.00380, train MAE 0.2066 m, val MAE 0.7463 m, val AbsRel 0.2317, best epoch 8, 334 s train + 1 s val, peak 0.39 GiB, about 0.5 h left
+2026-12-29 16:24:24 Seed 43, epoch 11, batch 1000: mean loss so far 0.00384
+2026-12-29 16:24:54 Seed 43, epoch 11, batch 2000: mean loss so far 0.00375
+2026-12-29 16:25:25 Seed 43, epoch 11, batch 3000: mean loss so far 0.00371
+2026-12-29 16:25:56 Seed 43, epoch 11, batch 4000: mean loss so far 0.00371
+2026-12-29 16:26:26 Seed 43, epoch 11, batch 5000: mean loss so far 0.00367
+2026-12-29 16:26:56 Seed 43, epoch 11, batch 6000: mean loss so far 0.00367
+2026-12-29 16:27:27 Seed 43, epoch 11, batch 7000: mean loss so far 0.00368
+2026-12-29 16:27:58 Seed 43, epoch 11, batch 8000: mean loss so far 0.00368
+2026-12-29 16:28:28 Seed 43, epoch 11, batch 9000: mean loss so far 0.00367
+2026-12-29 16:28:59 Seed 43, epoch 11, batch 10000: mean loss so far 0.00368
+2026-12-29 16:29:28 Seed 43, epoch 11/15: loss 0.00367, train MAE 0.2027 m, val MAE 0.7320 m, val AbsRel 0.2420, best epoch 8, 333 s train + 1 s val, peak 0.39 GiB, about 0.4 h left
+2026-12-29 16:29:59 Seed 43, epoch 12, batch 1000: mean loss so far 0.00351
+2026-12-29 16:30:30 Seed 43, epoch 12, batch 2000: mean loss so far 0.00354
+2026-12-29 16:31:01 Seed 43, epoch 12, batch 3000: mean loss so far 0.00356
+2026-12-29 16:31:31 Seed 43, epoch 12, batch 4000: mean loss so far 0.00360
+2026-12-29 16:32:02 Seed 43, epoch 12, batch 5000: mean loss so far 0.00362
+2026-12-29 16:32:34 Seed 43, epoch 12, batch 6000: mean loss so far 0.00360
+2026-12-29 16:33:05 Seed 43, epoch 12, batch 7000: mean loss so far 0.00360
+2026-12-29 16:33:36 Seed 43, epoch 12, batch 8000: mean loss so far 0.00359
+2026-12-29 16:34:06 Seed 43, epoch 12, batch 9000: mean loss so far 0.00358
+2026-12-29 16:34:36 Seed 43, epoch 12, batch 10000: mean loss so far 0.00359
+2026-12-29 16:35:06 Seed 43, epoch 12/15: loss 0.00358, train MAE 0.2000 m, val MAE 0.7808 m, val AbsRel 0.2823, best epoch 8, 335 s train + 1 s val, peak 0.39 GiB, about 0.3 h left
+2026-12-29 16:35:37 Seed 43, epoch 13, batch 1000: mean loss so far 0.00342
+2026-12-29 16:36:08 Seed 43, epoch 13, batch 2000: mean loss so far 0.00349
+2026-12-29 16:36:39 Seed 43, epoch 13, batch 3000: mean loss so far 0.00349
+2026-12-29 16:37:09 Seed 43, epoch 13, batch 4000: mean loss so far 0.00350
+2026-12-29 16:37:41 Seed 43, epoch 13, batch 5000: mean loss so far 0.00348
+2026-12-29 16:38:12 Seed 43, epoch 13, batch 6000: mean loss so far 0.00349
+2026-12-29 16:38:42 Seed 43, epoch 13, batch 7000: mean loss so far 0.00349
+2026-12-29 16:39:13 Seed 43, epoch 13, batch 8000: mean loss so far 0.00350
+2026-12-29 16:39:44 Seed 43, epoch 13, batch 9000: mean loss so far 0.00351
+2026-12-29 16:40:14 Seed 43, epoch 13, batch 10000: mean loss so far 0.00349
+2026-12-29 16:40:43 Seed 43, epoch 13/15: loss 0.00349, train MAE 0.1969 m, val MAE 0.7408 m, val AbsRel 0.2339, best epoch 8, 335 s train + 1 s val, peak 0.39 GiB, about 0.2 h left
+2026-12-29 16:41:15 Seed 43, epoch 14, batch 1000: mean loss so far 0.00337
+2026-12-29 16:41:45 Seed 43, epoch 14, batch 2000: mean loss so far 0.00342
+2026-12-29 16:42:16 Seed 43, epoch 14, batch 3000: mean loss so far 0.00343
+2026-12-29 16:42:47 Seed 43, epoch 14, batch 4000: mean loss so far 0.00345
+2026-12-29 16:43:17 Seed 43, epoch 14, batch 5000: mean loss so far 0.00344
+2026-12-29 16:43:49 Seed 43, epoch 14, batch 6000: mean loss so far 0.00342
+2026-12-29 16:44:19 Seed 43, epoch 14, batch 7000: mean loss so far 0.00342
+2026-12-29 16:44:49 Seed 43, epoch 14, batch 8000: mean loss so far 0.00342
+2026-12-29 16:45:19 Seed 43, epoch 14, batch 9000: mean loss so far 0.00342
+2026-12-29 16:45:50 Seed 43, epoch 14, batch 10000: mean loss so far 0.00343
+2026-12-29 16:46:19 Seed 43, epoch 14/15: loss 0.00343, train MAE 0.1949 m, val MAE 0.7393 m, val AbsRel 0.2357, best epoch 8, 333 s train + 1 s val, peak 0.39 GiB, about 0.1 h left
+2026-12-29 16:46:50 Seed 43, epoch 15, batch 1000: mean loss so far 0.00332
+2026-12-29 16:47:20 Seed 43, epoch 15, batch 2000: mean loss so far 0.00337
+2026-12-29 16:47:51 Seed 43, epoch 15, batch 3000: mean loss so far 0.00338
+2026-12-29 16:48:21 Seed 43, epoch 15, batch 4000: mean loss so far 0.00337
+2026-12-29 16:48:52 Seed 43, epoch 15, batch 5000: mean loss so far 0.00337
+2026-12-29 16:49:23 Seed 43, epoch 15, batch 6000: mean loss so far 0.00337
+2026-12-29 16:49:53 Seed 43, epoch 15, batch 7000: mean loss so far 0.00335
+2026-12-29 16:50:24 Seed 43, epoch 15, batch 8000: mean loss so far 0.00335
+2026-12-29 16:50:55 Seed 43, epoch 15, batch 9000: mean loss so far 0.00333
+2026-12-29 16:51:25 Seed 43, epoch 15, batch 10000: mean loss so far 0.00334
+2026-12-29 16:51:53 Seed 43, epoch 15/15: loss 0.00334, train MAE 0.1927 m, val MAE 0.7244 m, val AbsRel 0.2307, best epoch 8, 332 s train + 1 s val, peak 0.39 GiB, about 0.0 h left

@@ -1,0 +1,37 @@
+{
+  "signature": {
+    "training_seed": 44,
+    "checkpoint_sha256": "1d1ee244f664c9ce986c049955426acde2f6eac3521f61bb5d007c646d0c2462",
+    "split": "test",
+    "manifest_sha256": "cf4bcac850428ce1f945d8f10fc59b67a1313fe11bbd0d5ef6cb740a186e968a",
+    "ddim_steps": 2,
+    "timesteps": [
+      999,
+      0
+    ],
+    "sample_seed": 42,
+    "batch_size": 4,
+    "workers": 2,
+    "fp16": true,
+    "augmentation": false,
+    "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+    "gpu": "NVIDIA L4",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "choice_saved": "2026-12-30 11:47:42 UTC"
+  },
+  "sha256": {
+    "test_metrics_ddim2.csv": "ab1e4230223c22bf2480f1e5306508cf8d359e4356eff5e5c87253f9ead60795",
+    "test_per_image_ddim2.csv": "b5184473f8dfa253630e241374ba2c7e6ff11e06d98be015b499f953470790e3",
+    "examples_ddim2/1_preview.png": "0f1bf1ffdfb329c5162d6df6859ea0ecf4b7c3b4df9651abd6c12fe72b35bebb",
+    "examples_ddim2/413_preview.png": "0ebb688b7c5f4e05b2d6de5a05d0071016a924c98e1632c90fdb6482fbf422dc",
+    "examples_ddim2/769_preview.png": "89f5c3e99836f66df70e154d4223c4e4df1aa73da48d2d8e7461267e4967ae17",
+    "examples_ddim2/1149_preview.png": "c19580bb953c1164e5b46822932cde6fca15ac694c1e8a2b2a00829b120ff77a",
+    "examples_ddim2/1449_preview.png": "bdc670b83e84cf05d9360cb62fec0e10c233bf175b676aa093967a487f649dc7"
+  },
+  "session": "20261230-114658",
+  "time": "2026-12-30 11:48:43 UTC",
+  "driver": "580.82.07"
+}

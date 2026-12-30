@@ -1,0 +1,36 @@
+{
+  "signature": {
+    "training_seed": 44,
+    "checkpoint_sha256": "1d1ee244f664c9ce986c049955426acde2f6eac3521f61bb5d007c646d0c2462",
+    "split": "val",
+    "manifest_sha256": "5b5d2dfea435b30500cb7ed2408b7f6e525948e0a00a2b5f0a9dad187ef7a364",
+    "ddim_steps": 2,
+    "timesteps": [
+      999,
+      0
+    ],
+    "sample_seed": 42,
+    "batch_size": 4,
+    "workers": 2,
+    "fp16": true,
+    "augmentation": false,
+    "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+    "gpu": "NVIDIA L4",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130"
+  },
+  "scores": {
+    "mae": 0.7272585962240588,
+    "abs_rel": 0.23226590709921754,
+    "rmse": 1.1817275550952344,
+    "log10": 0.09769601747332286,
+    "delta1": 0.6316673096707819,
+    "delta2": 0.8613760288065844,
+    "delta3": 0.9496727109053498
+  },
+  "images": 81,
+  "session": "20261230-114658",
+  "time": "2026-12-30 11:47:40 UTC"
+}

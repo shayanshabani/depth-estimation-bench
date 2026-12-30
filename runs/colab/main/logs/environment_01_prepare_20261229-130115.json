@@ -1,0 +1,17 @@
+{
+  "notebook": "01_prepare",
+  "time_utc": "2026-12-29 13:01:15",
+  "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "PIL": "13.0.0",
+    "h5py": "3.14.0",
+    "scipy": "1.16.3",
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu"
+  },
+  "gpu": null
+}

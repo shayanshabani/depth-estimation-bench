@@ -1,6 +1,16 @@
 # Clean-depth diffusion on Colab
 
-The first four notebooks train clean-depth diffusion on the 50K split for seeds 42, 43 and 44, test it, measure speed on one L4 and prepare the files for review. The fifth tests the same models with 1 to 5 sampling steps. All helper code is inside the notebooks. They use the code from `depth-bench-0132ff4.zip`, so nothing has to be on GitHub.
+The first four notebooks train clean-depth diffusion on the 50K split for seeds 42, 43 and 44, test it, measure speed on one L4 and prepare the files for review. The fifth tests the same models with 1 to 5 sampling steps. The [main results](../runs/colab/main/) and [short DDIM results](../runs/colab/short/) are already in the repo.
+
+## Input files
+
+The notebooks check the exact ZIP we used. From the repo root, run
+
+```bash
+python3 scripts/prepare_colab_input.py
+```
+
+Upload `data/depth-bench-0132ff4.zip` to `My Drive/depth-bench/input/`. The script uses [the original file list](input_files.csv) to package the code and earlier scores and checks the ZIP before saving. Use a clean checkout with the original line endings.
 
 ## Run order
 
@@ -12,20 +22,15 @@ The first four notebooks train clean-depth diffusion on the 50K split for seeds 
 | `04_validate_and_export.ipynb` | CPU | Checks all 87 evaluations, makes tables and plots, builds `results_for_review.zip` |
 | `05_ddim_1_to_4.ipynb` | L4 | Tests 1, 2, 3 and 4 DDIM steps, with 5 as a fresh control |
 
-1. In Google Drive, check that this exact file exists: `My Drive/depth-bench/input/depth-bench-0132ff4.zip`.
-2. Upload the notebooks to Colab with File > Upload notebook.
-3. Notebooks 1, 3 and 4: Runtime > Run all.
-4. Notebook 2: run the cells down to the smoke test. Then choose the seeds, tick `START_FULL_TRAINING` and run that cell.
-5. After each notebook, let the last cell finish. Then choose Runtime > Disconnect and delete runtime.
-6. Send back `My Drive/depth-bench/results_for_review.zip`.
+Upload the notebooks to Colab and run them in order. Use **Runtime > Run all** for notebooks 1, 3 and 4. For notebook 2, run through the smoke test first. Then choose the seeds, tick `START_FULL_TRAINING` and run the training cell. Let each notebook finish saving to Drive before disconnecting.
 
 If Colab disconnects, open the same notebook and run it again from the top. Training continues after the last finished epoch. Do not train the same seed in two sessions at once.
 
 ## Short sampling (notebook 5)
 
-Notebook 5 needs the code ZIP, `prepared_data/prepared.tar` and the three trained runs, all already on Drive. Choose Runtime > Run all. It does not train anything.
+Notebook 5 uses the code ZIP, `prepared_data/prepared.tar` and the original three trained runs on Drive. It checks the [checkpoint hashes and best epochs](../runs/colab/short/checkpoint_hashes.csv). The weights are outside Git. A new training run can produce different files and will then fail this check. Choose Runtime > Run all. It does not train anything.
 
-The step count is chosen on the validation set and saved before the test starts. All five step counts are then tested and reported. New files go only into `depth-bench/ddim_1_to_4/`. Send back `results_ddim_1_to_4.zip` from that folder.
+The step count is chosen on the validation set and saved before the test starts. All five step counts are then tested and reported. New files go only into `depth-bench/ddim_1_to_4/`. The export is `results_ddim_1_to_4.zip` in that folder.
 
 ## Drive space
 
@@ -46,7 +51,8 @@ depth-bench/
   runs/                  diffusion-50k-seed42-x0/ and seeds 43 and 44, with checkpoints
   benchmark/             L4 timing tables
   analysis/              summary and paired comparisons
-  results_for_review/    the small folder to send, also saved as a ZIP
+  results_for_review/    main results, also saved as results_for_review.zip
+  ddim_1_to_4/           short DDIM results and ZIP
 ```
 
 Old checkpoints are optional. For trained-weight timings of the older models, add `input/old_checkpoints/<run name>/best.pt`, for example `densedepth-50k-seed42`. Without them, the architecture-only table still covers every model.
@@ -58,6 +64,6 @@ Old checkpoints are optional. For trained-weight timings of the older models, ad
 
 ## Reading the results
 
-- FPS in the summary tables comes from different GPUs. Compare speed only with the tables in `benchmark/`.
+- Use the [L4 benchmark](../runs/colab/main/l4_benchmark/) for speed across models and [short DDIM timings](../runs/colab/short/benchmark/l4_timing_summary.csv) for 1–5 steps. The original test files include FPS from several GPUs.
 - Noise diffusion and clean-depth diffusion were trained on different GPUs. When we repeated noise diffusion on a T4, seed 42 changed from 0.669 to 0.526 test AbsRel on the 50K split. See the [GPU check](../docs/followup/gpu-check.md).
-- The original 24 paired comparisons keep their own table. The table with all 42 adjusts over more tests, so its adjusted p-values are larger.
+- The original 24 paired comparisons keep their own table. The table with all 42 adjusts over more tests, so the adjusted p-values can differ.

@@ -1,0 +1,39 @@
+check,status,detail
+21 historical groups match runs/analysis/summary.csv,PASS,
+diffusion-labeled-seed42-x0 history,PASS,"15 finite epochs, best epoch 11"
+"diffusion-labeled-seed42-x0 test, 5 steps",PASS,
+"diffusion-labeled-seed42-x0 test, 10 steps",PASS,
+"diffusion-labeled-seed42-x0 test, 20 steps",PASS,
+"diffusion-labeled-seed42-x0 test, 50 steps",PASS,
+diffusion-labeled-seed43-x0 history,PASS,"15 finite epochs, best epoch 15"
+"diffusion-labeled-seed43-x0 test, 5 steps",PASS,
+"diffusion-labeled-seed43-x0 test, 10 steps",PASS,
+"diffusion-labeled-seed43-x0 test, 20 steps",PASS,
+"diffusion-labeled-seed43-x0 test, 50 steps",PASS,
+diffusion-labeled-seed44-x0 history,PASS,"15 finite epochs, best epoch 13"
+"diffusion-labeled-seed44-x0 test, 5 steps",PASS,
+"diffusion-labeled-seed44-x0 test, 10 steps",PASS,
+"diffusion-labeled-seed44-x0 test, 20 steps",PASS,
+"diffusion-labeled-seed44-x0 test, 50 steps",PASS,
+diffusion-50k-seed42-x0 history,PASS,"15 finite epochs, best epoch 11"
+"diffusion-50k-seed42-x0 test, 5 steps",PASS,
+"diffusion-50k-seed42-x0 test, 10 steps",PASS,
+"diffusion-50k-seed42-x0 test, 20 steps",PASS,
+"diffusion-50k-seed42-x0 test, 50 steps",PASS,
+diffusion-50k-seed43-x0 history,PASS,"15 finite epochs, best epoch 8"
+"diffusion-50k-seed43-x0 test, 5 steps",PASS,
+"diffusion-50k-seed43-x0 test, 10 steps",PASS,
+"diffusion-50k-seed43-x0 test, 20 steps",PASS,
+"diffusion-50k-seed43-x0 test, 50 steps",PASS,
+diffusion-50k-seed44-x0 history,PASS,"15 finite epochs, best epoch 13"
+"diffusion-50k-seed44-x0 test, 5 steps",PASS,
+"diffusion-50k-seed44-x0 test, 10 steps",PASS,
+"diffusion-50k-seed44-x0 test, 20 steps",PASS,
+"diffusion-50k-seed44-x0 test, 50 steps",PASS,
+29 groups with 3 seeds each (87 evaluations),PASS,29 groups and 87 evaluations found
+24 original comparisons reproduce,PASS,original adjusted values kept in their own file
+18 added x0 comparisons,PASS,18 of 18 available
+"L4 timing, architecture only, random weights",PASS,12 of 12 entries
+"L4 timing, trained weights",PASS,4 of 12 entries
+Labeled x0 previews,NOT AVAILABLE,the repo has scores but no preview images for these runs
+Other previews,PASS,

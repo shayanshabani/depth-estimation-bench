@@ -1,6 +1,6 @@
 # Second round on the two RTX 2080s
 
-We need three DenseDepth runs and one short diffusion experiment. The first round is already in the repo. Keep the old checkpoints and prepared data on the machine.
+These were our instructions for the second round. We finished the reruns on different hardware after finding a GPU fault. See the [experiment log](../experiment-log/README.md) for the results.
 
 ## 1. Update the existing checkout
 

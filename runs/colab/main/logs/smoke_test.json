@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "largest_relative_gap": 1.0211887067056087e-06,
+  "gpu": {
+    "name": "NVIDIA L4",
+    "memory_gib": 22.0,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "driver": "580.82.07"
+  },
+  "time_utc": "2026-12-29 14:04:40"
+}

@@ -1,0 +1,23 @@
+{
+  "notebook": "05_ddim_1_to_4",
+  "session": "20261230-114658",
+  "time": "2026-12-30 11:47:00 UTC",
+  "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 12,
+  "gpu": {
+    "name": "NVIDIA L4",
+    "memory_gib": 22.0,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "driver": "580.82.07"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.4.6",
+    "PIL": "13.0.0",
+    "matplotlib": "3.10.0"
+  }
+}

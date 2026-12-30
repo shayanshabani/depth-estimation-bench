@@ -1,0 +1,11 @@
+check,status,detail
+15 validation evaluations,PASS,15 found
+Step count chosen and saved before the test,PASS,"2 step(s), saved 2026-12-30 11:47:42 UTC"
+15 test evaluations,PASS,15 found
+All tests ran in one session,PASS,"sessions ['20261230-114658']. GPU type, CUDA and PyTorch versions are the same in all of them"
+"5-step control, seed 42",PASS,"AbsRel old 0.18768091, new 0.18768091, difference +0.00e+00"
+"5-step control, seed 43",PASS,"AbsRel old 0.18653726, new 0.18653726, difference +0.00e+00"
+"5-step control, seed 44",PASS,"AbsRel old 0.17834721, new 0.17834721, difference +0.00e+00"
+Four paired comparisons,PASS,4 of 4
+L4 timing for five step counts,PASS,5 of 5
+Example panels,PASS,"five images, 1 to 5 steps"

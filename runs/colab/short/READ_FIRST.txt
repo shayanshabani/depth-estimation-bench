@@ -1,0 +1,17 @@
+Clean-depth diffusion with 1 to 5 DDIM steps
+
+Status: COMPLETE
+Step count chosen on validation: 2
+
+- validation/: per-seed scores, ranking and the saved choice
+- test/: summary, per-seed scores, per-image scores and previews for every step count
+- analysis/five_step_reproduction.csv: new 5-step control against the earlier test
+- analysis/paired_abs_rel_vs_5_steps.csv: 1, 2, 3 and 4 steps against the new control
+- benchmark/: L4 timings, seed 42 checkpoint. Use these for speed, not the FPS in test_metrics files
+- plots/, config.json, environment/, checkpoint_hashes.csv, checklist.csv, file_index.csv
+
+The comparisons are exploratory. The Holm adjustment covers these four only.
+The earlier tables and their main comparison at 10 steps are unchanged.
+
+Open items:
+- none

@@ -1,0 +1,21 @@
+Clean-depth diffusion on the 50K split: files for interpretation
+
+Status: complete (29 of 29 groups, 87 of 87 evaluations)
+
+Send back results_for_review.zip. It has everything below:
+- analysis/summary_with_sources.csv: mean and sample SD over three training seeds, with the hardware
+- analysis/evaluations.csv: every seed on its own row
+- analysis/paired_abs_rel_all_42.csv: all paired comparisons, adjusted across the whole table
+- analysis/paired_abs_rel_original_24.csv: the earlier comparisons with their original adjusted values
+- l4_benchmark/: speed on the L4. Architecture-only and trained-weight tables are separate
+- runs/: histories, configuration, logs, test scores and previews of the new runs
+- plots/, logs/, validation_checklist.csv, file_index.csv
+
+Keep in mind:
+- FPS in the summary tables comes from different GPUs. Use only l4_benchmark/ to compare speed.
+- The noise and x0 models were trained on different GPUs. A repeat of noise diffusion on a T4 changed its
+  50K test AbsRel from 0.669 to 0.526 for seed 42 (docs/followup/gpu-check.md in the repo).
+- The paired comparisons are exploratory and describe variation across test scenes.
+
+Open items:
+- Labeled x0 previews: NOT AVAILABLE. the repo has scores but no preview images for these runs

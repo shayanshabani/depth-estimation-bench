@@ -27,3 +27,14 @@ __pycache__/
 !/runs/followup/densedepth-50k-seed4[234]/examples/
 !/runs/followup/densedepth-50k-seed4[234]/examples/*_preview.png
 claude/
+
+# Results exported by the five Colab notebooks
+!/runs/colab/
+/runs/colab/**
+!/runs/colab/**/
+!/runs/colab/**/*.csv
+!/runs/colab/**/*.json
+!/runs/colab/*/READ_FIRST.txt
+!/runs/colab/main/runs/*/training.log
+!/runs/colab/*/plots/*.png
+!/runs/colab/**/*_preview.png

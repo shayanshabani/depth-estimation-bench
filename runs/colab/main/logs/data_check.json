@@ -1,0 +1,16 @@
+{
+  "pairs": {
+    "prepared/train.csv": 714,
+    "prepared/val.csv": 81,
+    "prepared/test.csv": 654,
+    "prepared_50k/train.csv": 43471
+  },
+  "larger_set_scenes": 227,
+  "test_matches_earlier_runs": true,
+  "manifest_sha256": {
+    "prepared/train.csv": "8667b3e7c61c32033f4a327ffecacdf0e6875da315c711371044904eecf7863c",
+    "prepared/val.csv": "5b5d2dfea435b30500cb7ed2408b7f6e525948e0a00a2b5f0a9dad187ef7a364",
+    "prepared/test.csv": "cf4bcac850428ce1f945d8f10fc59b67a1313fe11bbd0d5ef6cb740a186e968a",
+    "prepared_50k/train.csv": "8970e97407f31d3c13df967a8daab5c57990607a52ed2e68fd23bca3c84452de"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "settings": {
+    "model": "DiffusionDepth",
+    "predict_depth": true,
+    "attention_gates": false,
+    "pretrained": true,
+    "seed": 42,
+    "epochs": 15,
+    "batch_size": 4,
+    "learning_rate": 0.0001,
+    "workers": 2,
+    "optimizer": "Adam",
+    "fp16": true,
+    "val_ddim_steps": 10,
+    "val_sample_seed": 42,
+    "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+    "train_csv_sha256": "8970e97407f31d3c13df967a8daab5c57990607a52ed2e68fd23bca3c84452de",
+    "val_csv_sha256": "5b5d2dfea435b30500cb7ed2408b7f6e525948e0a00a2b5f0a9dad187ef7a364"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "2.4.6",
+    "PIL": "13.0.0"
+  },
+  "gpu": {
+    "name": "NVIDIA L4",
+    "memory_gib": 22.0,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "driver": "580.82.07"
+  }
+}

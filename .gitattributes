@@ -1,0 +1,3 @@
+# Preserve the bytes checked by each Colab export's file_index.csv.
+runs/colab/main/** -text whitespace=cr-at-eol
+runs/colab/short/** -text whitespace=cr-at-eol

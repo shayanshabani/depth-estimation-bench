@@ -1,6 +1,6 @@
-# Running the full benchmark
+# Original Ubuntu experiments
 
-For the current four runs, follow the [second round instructions](followup/README.md). The command below repeats the entire benchmark.
+These commands cover the first round and the DenseDepth reruns. The [combined results](../runs/colab/summary.csv) also include the later clean-depth experiments.
 
 ## Training and evaluation
 
@@ -38,11 +38,10 @@ This lists the two failed histories and leaves DenseDepth 50K out of `runs/analy
 
 ## Adding the second round
 
-Once the results are on GitHub, pull them and run the analysis from the repo folder.
+To rebuild the 21 groups from the original models and the DenseDepth reruns, run
 
 ```bash
-git pull --ff-only
 python scripts/analyze_results.py --retries runs/followup
 ```
 
-The analysis uses all three new DenseDepth 50K seeds together with the other original runs. Check `runs/analysis/summary.csv` for the 21 groups and `runs/analysis/paired_abs_rel.csv` for the paired comparisons. The diffusion pilot only has validation results and stays separate.
+The analysis uses all three new DenseDepth 50K seeds together with the other original runs. Check `runs/analysis/summary.csv` for the 21 groups and `runs/analysis/paired_abs_rel.csv` for the paired comparisons. The [Colab analysis](../runs/colab/main/analysis/) includes the later diffusion tests.

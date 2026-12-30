@@ -1,0 +1,22 @@
+{
+  "best_sha256": "d5c806777811066940d2e7c31961e6e33c70d7e07a28e5ce75ac56538b633a93",
+  "ddim_steps": 5,
+  "sample_seed": 42,
+  "batch_size": 4,
+  "fp16": true,
+  "gpu": {
+    "name": "NVIDIA L4",
+    "memory_gib": 22.0,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "driver": "580.82.07"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "segmentation_models_pytorch": "0.5.0",
+    "numpy": "2.4.6",
+    "PIL": "13.0.0"
+  }
+}

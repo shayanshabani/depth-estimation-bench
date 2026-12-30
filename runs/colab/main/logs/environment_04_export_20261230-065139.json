@@ -1,0 +1,14 @@
+{
+  "notebook": "04_export",
+  "time_utc": "2026-12-30 06:51:39",
+  "commit": "0132ff46a9b0e162cdf5cf17fa4e108ff0d034e4",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "matplotlib": "3.10.0",
+    "PIL": "13.0.0"
+  },
+  "gpu": null
+}

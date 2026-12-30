@@ -1,0 +1,4 @@
+training_seed,best_epoch,drive_path,sha256,verified
+42,11,runs/diffusion-50k-seed42-x0/best.pt,be7bdae121b902f2fb4ab56ad1aef3f8d4beeb2ecdb907ce888eecf87663eff9,True
+43,8,runs/diffusion-50k-seed43-x0/best.pt,d5c806777811066940d2e7c31961e6e33c70d7e07a28e5ce75ac56538b633a93,True
+44,13,runs/diffusion-50k-seed44-x0/best.pt,1d1ee244f664c9ce986c049955426acde2f6eac3521f61bb5d007c646d0c2462,True
