@@ -1,6 +1,6 @@
 # Clean-depth diffusion on Colab
 
-These four notebooks train clean-depth diffusion on the 50K split for seeds 42, 43 and 44, test it, measure speed on one L4 and prepare the files for review. All helper code is inside the notebooks. They use the code from `depth-bench-0132ff4.zip`, so nothing has to be on GitHub.
+The first four notebooks train clean-depth diffusion on the 50K split for seeds 42, 43 and 44, test it, measure speed on one L4 and prepare the files for review. The fifth tests the same models with 1 to 5 sampling steps. All helper code is inside the notebooks. They use the code from `depth-bench-0132ff4.zip`, so nothing has to be on GitHub.
 
 ## Run order
 
@@ -10,6 +10,7 @@ These four notebooks train clean-depth diffusion on the 50K split for seeds 42, 
 | `02_train_diffusion_50k.ipynb` | L4 | Smoke test, then 15 epochs per seed |
 | `03_evaluate_and_benchmark.ipynb` | L4 | 12 test evaluations and the speed tables |
 | `04_validate_and_export.ipynb` | CPU | Checks all 87 evaluations, makes tables and plots, builds `results_for_review.zip` |
+| `05_ddim_1_to_4.ipynb` | L4 | Tests 1, 2, 3 and 4 DDIM steps, with 5 as a fresh control |
 
 1. In Google Drive, check that this exact file exists: `My Drive/depth-bench/input/depth-bench-0132ff4.zip`.
 2. Upload the notebooks to Colab with File > Upload notebook.
@@ -19,6 +20,12 @@ These four notebooks train clean-depth diffusion on the 50K split for seeds 42, 
 6. Send back `My Drive/depth-bench/results_for_review.zip`.
 
 If Colab disconnects, open the same notebook and run it again from the top. Training continues after the last finished epoch. Do not train the same seed in two sessions at once.
+
+## Short sampling (notebook 5)
+
+Notebook 5 needs the code ZIP, `prepared_data/prepared.tar` and the three trained runs, all already on Drive. Choose Runtime > Run all. It does not train anything.
+
+The step count is chosen on the validation set and saved before the test starts. All five step counts are then tested and reported. New files go only into `depth-bench/ddim_1_to_4/`. Send back `results_ddim_1_to_4.zip` from that folder.
 
 ## Drive space
 
